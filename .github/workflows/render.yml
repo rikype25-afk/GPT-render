@@ -1,0 +1,101 @@
+name: Render Animated Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: Story folder under code/src/videos
+        required: true
+        default: 01_example
+        type: string
+      light:
+        description: Lighting tier
+        required: true
+        default: lite
+        type: choice
+        options: [lite, full]
+      resolution:
+        description: Output resolution
+        required: true
+        default: preview
+        type: choice
+        options: [preview, fullhd]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify source bundle
+        shell: bash
+        run: |
+          if [[ ! -f GPT-render-install-bundle.zip ]]; then
+            echo "::error::Upload GPT-render-install-bundle.zip to the repository root on this branch first."
+            exit 1
+          fi
+
+      - name: Extract Animated Shorts Kit
+        run: unzip -q GPT-render-install-bundle.zip -d .
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gpt-render-install/code/package.json
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 \
+            libasound2t64 libpango-1.0-0 libcairo2 libatspi2.0-0
+
+      - name: Install Node dependencies
+        working-directory: gpt-render-install/code
+        run: npm install --no-audit --no-fund
+
+      - name: Validate animation logic and framing
+        working-directory: gpt-render-install/code
+        env:
+          VIDEO: ${{ inputs.video }}
+        run: npx tsx --tsconfig "src/videos/${VIDEO}/tsconfig.json" src/engine/check/gates.ts
+
+      - name: Render MP4
+        working-directory: gpt-render-install/code
+        env:
+          VIDEO: ${{ inputs.video }}
+          REMOTION_LOOK: ${{ inputs.light }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d "src/videos/${VIDEO}" ]]; then
+            echo "::error::Story folder src/videos/${VIDEO} does not exist."
+            exit 1
+          fi
+          mkdir -p out
+          if [[ "${{ inputs.resolution }}" == "fullhd" ]]; then
+            composition="Video"
+            size="1080x1920"
+          else
+            composition="Preview"
+            size="540x960"
+          fi
+          output="out/${VIDEO}_${REMOTION_LOOK}_${size}.mp4"
+          npx remotion render src/index.ts "$composition" "$output" \
+            --codec=h264 --concurrency=2 --gl=swangle
+          echo "Rendered: $output"
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: animated-short-${{ inputs.video }}-${{ inputs.light }}-${{ inputs.resolution }}
+          path: gpt-render-install/code/out/*.mp4
+          if-no-files-found: error
+          retention-days: 14
