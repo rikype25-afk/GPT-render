@@ -1,0 +1,43 @@
+{
+  "episode_id": "RIKYPEE-WHATIF-001",
+  "series": "RIKYPEE WHAT IF?",
+  "title": "Jika Bumi Berhenti Berputar",
+  "status": "PREPRODUCTION_DRAFT",
+  "language": "id-ID",
+  "format": {
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_seconds": 60,
+    "duration_frames": 1800
+  },
+  "visual_direction": {
+    "style": "hybrid 2D and 3D cinematic cartoon-science animation",
+    "motion": "smooth, intentional, physically motivated camera and object movement",
+    "quality_bar": ["consistent visual language", "clear focal hierarchy", "believable inertia cues", "no random morphing", "no unnecessary camera shake", "no AI-slop artifacts"],
+    "color_mood": "deep space navy, ocean blue, atmospheric cyan, restrained warm highlights",
+    "character_continuity": "Use recurring human silhouettes only where they clarify scale; do not introduce an unapproved recurring character."
+  },
+  "narration": {
+    "required": true,
+    "language": "Indonesian",
+    "voice_gender": "flexible per episode",
+    "source": ["uploaded MP3/WAV", "provider-neutral TTS output MP3/WAV"],
+    "delivery": "curious, cinematic, clear, controlled urgency; not sensationalist",
+    "script_file": "narration.md"
+  },
+  "audio": {
+    "composition": "full",
+    "tracks": ["voiceover", "background_music", "sound_effects"],
+    "voiceover_required_for_final": true,
+    "background_music_optional": true,
+    "sound_effects_optional": true,
+    "mix_target": "voice intelligible and foregrounded; BGM ducked under speech; controlled peaks; AAC 48 kHz",
+    "config_template": "../../../audio/episodes/episode-template.json",
+    "status": "ASSET_PENDING"
+  },
+  "storyboard_file": "storyboard.md",
+  "audio_cue_sheet_file": "audio-cue-sheet.json",
+  "science_note": "This is a simplified sudden-stop thought experiment. The actual outcome depends on how the planet stops, latitude, terrain, atmosphere, oceans, and other physical details. Avoid claiming that every location experiences identical effects or that gravity disappears."
+}
