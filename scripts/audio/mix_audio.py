@@ -56,22 +56,28 @@ def mix(video,config,output):
     run(["ffmpeg","-y",*inputs,"-filter_complex",graph,"-map","0:v:0","-map","[mix]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-t",f"{dur:.3f}","-movflags","+faststart",str(out)])
     print(f"Mixed MP4: {out} ({dur:.2f}s, AAC 48 kHz)")
 
-def self_test():
+def self_test(duration_seconds=4, width=180, height=320, fps=30):
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"): raise RuntimeError("ffmpeg and ffprobe are required.")
+    duration_seconds=float(duration_seconds); width=int(width); height=int(height); fps=int(fps)
+    if duration_seconds <= 0 or width <= 0 or height <= 0 or fps <= 0: raise ValueError("Duration, dimensions and FPS must be positive.")
     with tempfile.TemporaryDirectory() as td:
         d=Path(td); video,voice,music,sfx,out=[d/x for x in ("picture.mp4","voice.wav","music.wav","sfx.wav","mixed.mp4")]
-        run(["ffmpeg","-y","-f","lavfi","-i","color=c=black:s=180x320:r=30:d=4","-an","-c:v","libx264",str(video)])
-        for target,freq,secs in ((voice,440,3.5),(music,110,4),(sfx,880,0.3)):
+        run(["ffmpeg","-y","-f","lavfi","-i",f"color=c=black:s={width}x{height}:r={fps}:d={duration_seconds}","-an","-c:v","libx264","-preset","ultrafast","-crf","35","-pix_fmt","yuv420p",str(video)])
+        for target,freq,secs in ((voice,440,duration_seconds),(music,110,duration_seconds),(sfx,880,0.3)):
             run(["ffmpeg","-y","-f","lavfi","-i",f"sine=frequency={freq}:duration={secs}","-ar","48000",str(target)])
-        cfg={"voiceover":{"file":str(voice),"required":True},"background_music":{"file":str(music),"enabled":True,"ducking":True},"sound_effects":[{"file":str(sfx),"start_seconds":1.2}]}
+        cfg={"voiceover":{"file":str(voice),"required":True},"background_music":{"file":str(music),"enabled":True,"ducking":True},"sound_effects":[{"file":str(sfx),"start_seconds":min(1.2,max(0,duration_seconds-0.3))}]}
         ins,graph,dur=make_graph(video,cfg,d)
         run(["ffmpeg","-y",*ins,"-filter_complex",graph,"-map","0:v:0","-map","[mix]","-c:v","copy","-c:a","aac","-ar","48000","-t",f"{dur:.3f}",str(out)])
-        probe=run(["ffprobe","-v","error","-select_streams","a:0","-show_entries","stream=codec_name,sample_rate","-of","csv=p=0",str(out)])
-        if "aac" not in probe or "48000" not in probe: raise RuntimeError(f"Unexpected audio output: {probe}")
-    print("PASS: voiceover + ducked BGM + timed SFX -> AAC 48 kHz MP4")
+        probe=json.loads(run(["ffprobe","-v","error","-show_entries","format=duration:stream=codec_type,codec_name,sample_rate,width,height,r_frame_rate","-of","json",str(out)]))
+        streams=probe.get("streams",[]); v=next((x for x in streams if x.get("codec_type")=="video"),{}); a=next((x for x in streams if x.get("codec_type")=="audio"),{})
+        actual=float(probe.get("format",{}).get("duration",0))
+        if abs(actual-duration_seconds)>0.5: raise RuntimeError(f"Unexpected output duration: {actual}s (expected {duration_seconds}s)")
+        if v.get("width")!=width or v.get("height")!=height or v.get("r_frame_rate")!=f"{fps}/1": raise RuntimeError(f"Unexpected video properties: {v}")
+        if a.get("codec_name")!="aac" or a.get("sample_rate")!="48000": raise RuntimeError(f"Unexpected audio properties: {a}")
+    print(f"PASS: {duration_seconds:.2f}s {width}x{height}@{fps}fps + voiceover + ducked BGM + timed SFX -> AAC 48 kHz MP4")
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser(); ap.add_argument("--video"); ap.add_argument("--config"); ap.add_argument("--output"); ap.add_argument("--self-test",action="store_true"); a=ap.parse_args()
-    if a.self_test: self_test()
+    ap=argparse.ArgumentParser(); ap.add_argument("--video"); ap.add_argument("--config"); ap.add_argument("--output"); ap.add_argument("--self-test",action="store_true"); ap.add_argument("--duration-seconds",type=float,default=4); ap.add_argument("--width",type=int,default=180); ap.add_argument("--height",type=int,default=320); ap.add_argument("--fps",type=int,default=30); a=ap.parse_args()
+    if a.self_test: self_test(a.duration_seconds,a.width,a.height,a.fps)
     elif a.video and a.config and a.output: mix(a.video,a.config,a.output)
     else: ap.error("Use --self-test or provide --video, --config and --output.")
