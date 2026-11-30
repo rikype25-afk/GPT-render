@@ -2,7 +2,7 @@
   "episode_id": "RIKYPEE-WHATIF-001",
   "series": "RIKYPEE WHAT IF?",
   "title": "Jika Bumi Berhenti Berputar",
-  "status": "VOICEOVER_APPROVED_PREVIS_PENDING",
+  "status": "VOICEOVER_ASSET_READY_PREVIS_PENDING",
   "language": "id-ID",
   "format": {
     "aspect_ratio": "9:16",
@@ -17,31 +17,46 @@
   "visual_direction": {
     "style": "hybrid 2D and 3D cinematic cartoon-science animation",
     "motion": "smooth, intentional, physically motivated camera and object movement",
-    "quality_bar": ["consistent visual language", "clear focal hierarchy", "believable inertia cues", "no random morphing", "no unnecessary camera shake", "no AI-slop artifacts"],
+    "quality_bar": [
+      "consistent visual language",
+      "clear focal hierarchy",
+      "believable inertia cues",
+      "no random morphing",
+      "no unnecessary camera shake",
+      "no AI-slop artifacts"
+    ],
     "color_mood": "deep space navy, ocean blue, atmospheric cyan, restrained warm highlights",
     "character_continuity": "Use recurring human silhouettes only where they clarify scale; do not introduce an unapproved recurring character."
   },
   "narration": {
     "required": true,
     "status": "FINAL_VOICEOVER_APPROVED",
-    "file_received": "RikypeeStudio_Puck_dokumenter_185100.mp3",
+    "file_received": "audio/assets/voiceover/RIKYPEE-WHATIF-001.mp3",
     "duration_seconds": 50.952,
     "language": "Indonesian",
     "voice_gender": "flexible per episode",
-    "source": ["uploaded MP3/WAV", "provider-neutral TTS output MP3/WAV"],
+    "source": [
+      "uploaded MP3/WAV",
+      "provider-neutral TTS output MP3/WAV"
+    ],
     "delivery": "curious, cinematic, clear, controlled urgency; not sensationalist",
     "script_file": "narration.md",
     "timing_analysis_file": "voiceover-analysis.json"
   },
   "audio": {
     "composition": "full",
-    "tracks": ["voiceover", "background_music", "sound_effects"],
+    "tracks": [
+      "voiceover",
+      "background_music",
+      "sound_effects"
+    ],
     "voiceover_required_for_final": true,
     "background_music_optional": true,
     "sound_effects_optional": true,
     "mix_target": "voice intelligible and foregrounded; BGM ducked under speech; controlled peaks; AAC 48 kHz",
     "config_template": "../../../audio/episodes/episode-template.json",
-    "status": "VOICEOVER_RECEIVED_MUSIC_AND_SFX_PENDING"
+    "status": "VOICEOVER_ASSET_VERIFIED_MUSIC_AND_SFX_PENDING",
+    "mixer_config": "audio/episodes/01-bumi-berhenti-berputar.json"
   },
   "storyboard_file": "storyboard.md",
   "audio_cue_sheet_file": "audio-cue-sheet.json",
