@@ -28,7 +28,7 @@
         "catalog_id": "epidemic_sound:2f0a40ab-f23a-4927-a911-1d70459d52e7",
         "title": "Designed, Boom, Cinematic, Deep, Boom, Impact",
         "download_quality": "high",
-        "transcoded_for_delivery": "MP3 mono 22.05 kHz 32 kbps"
+        "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
       }
     },
     {
@@ -43,7 +43,7 @@
         "catalog_id": "epidemic_sound:93155709-52db-431b-b9a9-8d0841c13e45",
         "title": "Wind, Gust, Designed Wind Gust, Whoosh",
         "download_quality": "high",
-        "transcoded_for_delivery": "MP3 mono 22.05 kHz 32 kbps"
+        "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
       }
     },
     {
@@ -58,7 +58,7 @@
         "catalog_id": "epidemic_sound:33ae4559-48cf-42f9-8f00-b516b107b675",
         "title": "Swooshes, Whoosh, Technical, Sharp, Fast, Impact",
         "download_quality": "high",
-        "transcoded_for_delivery": "MP3 mono 22.05 kHz 32 kbps"
+        "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
       }
     },
     {
@@ -73,7 +73,7 @@
         "catalog_id": "epidemic_sound:f73af852-7494-4458-954a-9a8cd75ea65a",
         "title": "Swooshes, Whoosh, Water, Wave, Surge, Cinematic 03",
         "download_quality": "high",
-        "transcoded_for_delivery": "MP3 mono 22.05 kHz 32 kbps"
+        "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
       }
     },
     {
@@ -88,7 +88,7 @@
         "catalog_id": "epidemic_sound:9fb76bec-63ac-4ba1-9393-6ae9a2a3b459",
         "title": "Designed, Boom, Impact, Dark, Cinematic, Low Long Rumble 02",
         "download_quality": "high",
-        "transcoded_for_delivery": "MP3 mono 22.05 kHz 32 kbps"
+        "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
       }
     },
     {
@@ -103,7 +103,7 @@
         "catalog_id": "epidemic_sound:df647a35-a9dc-4da5-baf0-e6cb4223dc89",
         "title": "Swooshes, Whoosh, Airy, Tonal, Bass",
         "download_quality": "high",
-        "transcoded_for_delivery": "MP3 mono 22.05 kHz 32 kbps"
+        "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
       }
     },
     {
@@ -118,7 +118,7 @@
         "catalog_id": "epidemic_sound:3c0d31ec-bb1d-4e49-9f8e-90ddba56b7fd",
         "title": "Designed, Misc, Ambient Hits, Sub, Light, Bright Shimmer Tail",
         "download_quality": "high",
-        "transcoded_for_delivery": "MP3 mono 22.05 kHz 32 kbps"
+        "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
       }
     }
   ],
