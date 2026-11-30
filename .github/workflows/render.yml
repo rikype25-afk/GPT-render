@@ -20,6 +20,9 @@ on:
         default: preview
         type: choice
         options: [preview, fullhd]
+  push:
+    branches:
+      - install/animated-shorts-kit
 
 permissions:
   contents: read
@@ -47,8 +50,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: gpt-render-install/code/package.json
 
       - name: Install system libraries
         run: |
@@ -64,14 +65,15 @@ jobs:
       - name: Validate animation logic and framing
         working-directory: gpt-render-install/code
         env:
-          VIDEO: ${{ inputs.video }}
+          VIDEO: ${{ inputs.video || '01_example' }}
         run: npx tsx --tsconfig "src/videos/${VIDEO}/tsconfig.json" src/engine/check/gates.ts
 
       - name: Render MP4
         working-directory: gpt-render-install/code
         env:
-          VIDEO: ${{ inputs.video }}
-          REMOTION_LOOK: ${{ inputs.light }}
+          VIDEO: ${{ inputs.video || '01_example' }}
+          REMOTION_LOOK: ${{ inputs.light || 'lite' }}
+          RESOLUTION: ${{ inputs.resolution || 'preview' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -80,7 +82,7 @@ jobs:
             exit 1
           fi
           mkdir -p out
-          if [[ "${{ inputs.resolution }}" == "fullhd" ]]; then
+          if [[ "${RESOLUTION}" == "fullhd" ]]; then
             composition="Video"
             size="1080x1920"
           else
@@ -95,7 +97,7 @@ jobs:
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: animated-short-${{ inputs.video }}-${{ inputs.light }}-${{ inputs.resolution }}
+          name: animated-short-${{ inputs.video || '01_example' }}-${{ inputs.light || 'lite' }}-${{ inputs.resolution || 'preview' }}
           path: gpt-render-install/code/out/*.mp4
           if-no-files-found: error
           retention-days: 14
