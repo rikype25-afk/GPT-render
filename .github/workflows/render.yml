@@ -109,6 +109,53 @@ jobs:
             --codec=h264 --concurrency=2 --gl=swangle
           echo "Rendered: $output"
 
+      - name: Render Episode 01 preview, validate, then Full HD and mix voiceover
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd gpt-render-install/code
+          cp ../../episodes/01-bumi-berhenti-berputar/Episode01.tsx src/episode01.tsx
+          mkdir -p out
+          echo "=== Render Episode 01 preview (540x960) ==="
+          npx remotion render src/episode01.tsx Episode01 out/episode01_preview_540x960.mp4 \
+            --codec=h264 --concurrency=2 --gl=swangle --scale=0.5
+          cd ../..
+          python3 - <<'PY'
+          import json, subprocess
+          p="gpt-render-install/code/out/episode01_preview_540x960.mp4"
+          raw=subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","format=duration:stream=width,height,r_frame_rate,nb_read_frames","-of","json",p],text=True)
+          d=json.loads(raw); v=d["streams"][0]; dur=float(d["format"]["duration"])
+          assert (v["width"],v["height"],v["r_frame_rate"])==(540,960,"30/1"),v
+          assert int(v["nb_read_frames"])==1529,v
+          assert abs(dur-50.9667)<0.2,dur
+          print(f"PASS preview: {dur:.3f}s, 1529 frames, 540x960 @ 30fps")
+          PY
+          echo "=== Mix preview with approved voiceover ==="
+          python3 scripts/audio/mix_audio.py --video gpt-render-install/code/out/episode01_preview_540x960.mp4 \
+            --config audio/episodes/01-bumi-berhenti-berputar.json \
+            --output gpt-render-install/code/out/episode01_preview_540x960_voice.mp4
+          echo "=== Render Episode 01 Full HD ==="
+          cd gpt-render-install/code
+          npx remotion render src/episode01.tsx Episode01 out/episode01_fullhd_1080x1920.mp4 \
+            --codec=h264 --concurrency=2 --gl=swangle
+          cd ../..
+          echo "=== Mix Full HD with approved voiceover ==="
+          python3 scripts/audio/mix_audio.py --video gpt-render-install/code/out/episode01_fullhd_1080x1920.mp4 \
+            --config audio/episodes/01-bumi-berhenti-berputar.json \
+            --output gpt-render-install/code/out/RIKYPEE-WHATIF-001_FINAL_1080x1920.mp4
+          python3 - <<'PY'
+          import json, subprocess
+          p="gpt-render-install/code/out/RIKYPEE-WHATIF-001_FINAL_1080x1920.mp4"
+          raw=subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_entries","format=duration:stream=codec_type,codec_name,sample_rate,width,height,r_frame_rate,nb_read_frames","-of","json",p],text=True)
+          d=json.loads(raw); v=next(x for x in d["streams"] if x["codec_type"]=="video"); a=next(x for x in d["streams"] if x["codec_type"]=="audio"); dur=float(d["format"]["duration"])
+          assert (v["width"],v["height"],v["r_frame_rate"])==(1080,1920,"30/1"),v
+          assert int(v["nb_read_frames"])==1529,v
+          assert a["codec_name"]=="aac" and a["sample_rate"]=="48000",a
+          assert abs(dur-50.9667)<0.2,dur
+          print(f"PASS Full HD final: {dur:.3f}s, 1529 frames, 1080x1920 @ 30fps, AAC 48 kHz")
+          PY
+
       - name: Render 60-second Full HD production validation
         working-directory: gpt-render-install/code
         shell: bash
