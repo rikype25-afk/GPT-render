@@ -46,6 +46,19 @@ jobs:
       - name: Extract Animated Shorts Kit
         run: unzip -q GPT-render-install-bundle.zip -d .
 
+      - name: Inspect story template for production compatibility
+        shell: bash
+        run: |
+          echo "=== STORY TEMPLATE FILES ==="
+          find gpt-render-install/code/src/videos/_template -maxdepth 3 -type f -print | sort
+          echo "=== EXAMPLE STORY FILES ==="
+          find gpt-render-install/code/src/videos/01_example -maxdepth 3 -type f -print | sort
+          echo "=== TEMPLATE TEXT SOURCE ==="
+          find gpt-render-install/code/src/videos/_template -maxdepth 3 -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.json' -o -name '*.md' \) -print0 | sort -z | while IFS= read -r -d '' file; do
+            echo "----- $file -----"
+            sed -n '1,240p' "$file"
+          done
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
