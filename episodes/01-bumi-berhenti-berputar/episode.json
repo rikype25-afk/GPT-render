@@ -2,15 +2,17 @@
   "episode_id": "RIKYPEE-WHATIF-001",
   "series": "RIKYPEE WHAT IF?",
   "title": "Jika Bumi Berhenti Berputar",
-  "status": "PREPRODUCTION_DRAFT",
+  "status": "VOICEOVER_APPROVED_PREVIS_PENDING",
   "language": "id-ID",
   "format": {
     "aspect_ratio": "9:16",
     "width": 1080,
     "height": 1920,
     "fps": 30,
-    "duration_seconds": 60,
-    "duration_frames": 1800
+    "duration_seconds": 50.952,
+    "duration_frames": 1529,
+    "render_duration_seconds": 50.966667,
+    "duration_source": "approved_uploaded_voiceover"
   },
   "visual_direction": {
     "style": "hybrid 2D and 3D cinematic cartoon-science animation",
@@ -21,11 +23,15 @@
   },
   "narration": {
     "required": true,
+    "status": "FINAL_VOICEOVER_APPROVED",
+    "file_received": "RikypeeStudio_Puck_dokumenter_185100.mp3",
+    "duration_seconds": 50.952,
     "language": "Indonesian",
     "voice_gender": "flexible per episode",
     "source": ["uploaded MP3/WAV", "provider-neutral TTS output MP3/WAV"],
     "delivery": "curious, cinematic, clear, controlled urgency; not sensationalist",
-    "script_file": "narration.md"
+    "script_file": "narration.md",
+    "timing_analysis_file": "voiceover-analysis.json"
   },
   "audio": {
     "composition": "full",
@@ -35,9 +41,10 @@
     "sound_effects_optional": true,
     "mix_target": "voice intelligible and foregrounded; BGM ducked under speech; controlled peaks; AAC 48 kHz",
     "config_template": "../../../audio/episodes/episode-template.json",
-    "status": "ASSET_PENDING"
+    "status": "VOICEOVER_RECEIVED_MUSIC_AND_SFX_PENDING"
   },
   "storyboard_file": "storyboard.md",
   "audio_cue_sheet_file": "audio-cue-sheet.json",
+  "voiceover_analysis_file": "voiceover-analysis.json",
   "science_note": "This is a simplified sudden-stop thought experiment. The actual outcome depends on how the planet stops, latitude, terrain, atmosphere, oceans, and other physical details. Avoid claiming that every location experiences identical effects or that gravity disappears."
 }
