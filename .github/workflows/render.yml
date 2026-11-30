@@ -46,18 +46,20 @@ jobs:
       - name: Extract Animated Shorts Kit
         run: unzip -q GPT-render-install-bundle.zip -d .
 
-      - name: Inspect story template for production compatibility
+      - name: Inspect audio pipeline compatibility
         shell: bash
         run: |
-          echo "=== STORY TEMPLATE FILES ==="
-          find gpt-render-install/code/src/videos/_template -maxdepth 3 -type f -print | sort
-          echo "=== EXAMPLE STORY FILES ==="
-          find gpt-render-install/code/src/videos/01_example -maxdepth 3 -type f -print | sort
-          echo "=== TEMPLATE TEXT SOURCE ==="
-          find gpt-render-install/code/src/videos/_template -maxdepth 3 -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.json' -o -name '*.md' \) -print0 | sort -z | while IFS= read -r -d '' file; do
-            echo "----- $file -----"
-            sed -n '1,240p' "$file"
+          cd gpt-render-install/code
+          echo "=== PACKAGE CONFIG ==="
+          sed -n '1,220p' package.json
+          for file in src/Root.tsx src/engine/render/Video.tsx src/engine/tools/timeline.py src/engine/tools/align.py src/videos/_template/set.tsx src/videos/_template/timeline.ts CODE_README.md; do
+            if [[ -f "$file" ]]; then
+              echo "----- $file -----"
+              sed -n '1,280p' "$file"
+            fi
           done
+          echo "=== AUDIO REFERENCES IN ENGINE ==="
+          grep -RniE 'AUDIO|<Audio|voice\.wav|bed|volume|audio|wav|mp3|ffmpeg' src --include='*.ts' --include='*.tsx' --include='*.py' | head -n 240 || true
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
