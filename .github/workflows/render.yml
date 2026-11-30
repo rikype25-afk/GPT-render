@@ -109,6 +109,22 @@ jobs:
             --codec=h264 --concurrency=2 --gl=swangle
           echo "Rendered: $output"
 
+      - name: Mix episode audio (optional config)
+        working-directory: .
+        env:
+          VIDEO: ${{ inputs.video || '01_example' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/audio/mix_audio.py --self-test
+          source_file="gpt-render-install/code/out/${VIDEO}_${{ inputs.light || 'lite' }}_${{ inputs.resolution == 'fullhd' && '1080x1920' || '540x960' }}.mp4"
+          config_file="audio/episodes/${VIDEO}.json"
+          if [[ -f "$config_file" ]]; then
+            python3 scripts/audio/mix_audio.py --video "$source_file" --config "$config_file" --output "gpt-render-install/code/out/${VIDEO}_final.mp4"
+          else
+            echo "No episode audio config at $config_file; retaining original silent/rendered MP4."
+          fi
+
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
         with:
