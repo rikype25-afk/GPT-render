@@ -1,0 +1,96 @@
+{
+  "episode_id": "RIKYPEE-WHATIF-001",
+  "status": "VOICEOVER_CONFIRMED_TIMING_PRELIMINARY",
+  "source_file": "RikypeeStudio_Puck_dokumenter_185100.mp3",
+  "media": {
+    "codec": "mp3",
+    "duration_seconds": 50.952,
+    "sample_rate_hz": 24000,
+    "channels": 1,
+    "bitrate_kbps": 128
+  },
+  "timing_method": {
+    "type": "silence_boundary_analysis",
+    "threshold_db": -35,
+    "minimum_silence_seconds": 0.18,
+    "note": "Scene boundaries below are provisional speech/pause-aligned estimates from the supplied voiceover. Final frame-level alignment should be checked against the waveform during render preparation; no transcript-level forced alignment has been performed."
+  },
+  "render_master": {
+    "fps": 30,
+    "duration_frames": 1529,
+    "render_duration_seconds": 50.96666666666667,
+    "audio_duration_seconds": 50.952,
+    "tail_handling": "Pad audio by approximately 0.015 seconds or trim the final video to the exact audio endpoint; do not time-stretch the narration."
+  },
+  "scenes": [
+    {
+      "scene": 1,
+      "start_seconds": 0,
+      "end_seconds": 5.09,
+      "spoken_region_estimate": [
+        0.338,
+        4.069
+      ]
+    },
+    {
+      "scene": 2,
+      "start_seconds": 5.09,
+      "end_seconds": 13.616,
+      "spoken_region_estimate": [
+        5.091,
+        12.805
+      ]
+    },
+    {
+      "scene": 3,
+      "start_seconds": 13.616,
+      "end_seconds": 22.243,
+      "spoken_region_estimate": [
+        13.616,
+        21.323
+      ]
+    },
+    {
+      "scene": 4,
+      "start_seconds": 22.243,
+      "end_seconds": 30.102,
+      "spoken_region_estimate": [
+        22.243,
+        29.143
+      ]
+    },
+    {
+      "scene": 5,
+      "start_seconds": 30.102,
+      "end_seconds": 37.993,
+      "spoken_region_estimate": [
+        30.102,
+        37.353
+      ]
+    },
+    {
+      "scene": 6,
+      "start_seconds": 37.993,
+      "end_seconds": 45.853,
+      "spoken_region_estimate": [
+        37.993,
+        44.798
+      ]
+    },
+    {
+      "scene": 7,
+      "start_seconds": 45.853,
+      "end_seconds": 50.952,
+      "spoken_region_estimate": [
+        45.853,
+        50.952
+      ]
+    }
+  ],
+  "production_notes": [
+    "Voiceover is approved as the final narration master.",
+    "Do not replace, regenerate, or time-stretch the voiceover.",
+    "BGM and SFX remain separate optional layers and must be mixed under the narration.",
+    "The MP3 binary itself is not yet stored in the GitHub repository; this file records its inspected metadata and provisional timing."
+  ]
+}
