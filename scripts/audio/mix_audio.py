@@ -16,21 +16,24 @@ def make_graph(video,cfg,root):
     duration=duration_of(video); inputs=["-i",str(video)]; filters=[]; tracks=[]; idx=1
     vc=cfg.get("voiceover",{}); vf=vc.get("file")
     if vc.get("required",True) and not vf: raise ValueError("Required voiceover.file is not configured.")
+    mc=cfg.get("background_music",{}); mf=mc.get("file")
+    music_enabled=bool(mc.get("enabled",bool(mf)) and mf)
+    ducking=bool(vf and music_enabled and mc.get("ducking",True))
     if vf:
         p=(root/vf).resolve()
         if not p.is_file(): raise FileNotFoundError(f"Voiceover missing: {p}")
         inputs += ["-i",str(p)]
-        filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={float(vc.get('volume',1.0))},apad,atrim=duration={duration:.3f},asplit=2[voice][voice_sc]")
+        voice_filter=f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={float(vc.get('volume',1.0))},apad,atrim=duration={duration:.3f}"
+        filters.append(voice_filter+(",asplit=2[voice][voice_sc]" if ducking else "[voice]"))
         tracks.append("[voice]"); idx+=1
-    mc=cfg.get("background_music",{}); mf=mc.get("file")
-    if mc.get("enabled",bool(mf)) and mf:
+    if music_enabled:
         p=(root/mf).resolve()
         if not p.is_file(): raise FileNotFoundError(f"Music missing: {p}")
         if mc.get("loop",True): inputs += ["-stream_loop","-1","-i",str(p)]
         else: inputs += ["-i",str(p)]
         fi=max(0.0,float(mc.get("fade_in_seconds",1))); fo=max(0.0,float(mc.get("fade_out_seconds",2))); fs=max(0.0,duration-fo)
         filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={float(mc.get('volume',0.22))},atrim=duration={duration:.3f},asetpts=PTS-STARTPTS,afade=t=in:st=0:d={fi},afade=t=out:st={fs:.3f}:d={fo}[music_raw]")
-        if vf and mc.get("ducking",True): filters.append("[music_raw][voice_sc]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=380[music]")
+        if ducking: filters.append("[music_raw][voice_sc]sidechaincompress=threshold=0.035:ratio=8:attack=20:release=380[music]")
         else: filters.append("[music_raw]anull[music]")
         tracks.append("[music]"); idx+=1
     for n,item in enumerate(cfg.get("sound_effects",[])):
