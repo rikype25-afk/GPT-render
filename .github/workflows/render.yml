@@ -109,6 +109,54 @@ jobs:
             --codec=h264 --concurrency=2 --gl=swangle
           echo "Rendered: $output"
 
+      - name: Render 60-second Full HD production validation
+        working-directory: gpt-render-install/code
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > src/production-test.tsx <<'EOF'
+          import React from 'react';
+          import {AbsoluteFill, Composition, registerRoot, useCurrentFrame, useVideoConfig} from 'remotion';
+
+          const ProductionTest: React.FC = () => {
+            const frame = useCurrentFrame();
+            const {fps} = useVideoConfig();
+            const seconds = Math.min(60, Math.floor(frame / fps));
+            const progress = Math.min(100, (frame / 1799) * 100);
+            return (
+              <AbsoluteFill style={{backgroundColor:'#07111f',color:'#f8fafc',fontFamily:'Arial, sans-serif',alignItems:'center',justifyContent:'center'}}>
+                <div style={{fontSize:42,fontWeight:700,letterSpacing:8,color:'#67e8f9'}}>RIKYPEE</div>
+                <div style={{fontSize:88,fontWeight:800,marginTop:28}}>PRODUCTION TEST</div>
+                <div style={{fontSize:180,fontWeight:800,marginTop:36}}>{String(seconds).padStart(2,'0')}s</div>
+                <div style={{fontSize:32,opacity:0.8,marginTop:8}}>60 seconds · 1080 × 1920 · 30 FPS</div>
+                <div style={{position:'absolute',bottom:180,width:760,height:14,backgroundColor:'#334155',borderRadius:20,overflow:'hidden'}}>
+                  <div style={{width:`${progress}%`,height:'100%',backgroundColor:'#22d3ee'}} />
+                </div>
+              </AbsoluteFill>
+            );
+          };
+
+          const Root: React.FC = () => (
+            <Composition id="ProductionTest" component={ProductionTest} durationInFrames={1800} fps={30} width={1080} height={1920} />
+          );
+
+          registerRoot(Root);
+          EOF
+          output="out/production_test_60s_1080x1920.mp4"
+          npx remotion render src/production-test.tsx ProductionTest "$output" --codec=h264 --concurrency=2 --gl=swangle
+          python3 - "$output" <<'PY'
+          import json, subprocess, sys
+          path = sys.argv[1]
+          raw = subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","format=duration:stream=width,height,r_frame_rate,nb_read_frames","-of","json",path], text=True)
+          data = json.loads(raw)
+          stream = data["streams"][0]
+          duration = float(data["format"]["duration"])
+          assert (stream["width"], stream["height"], stream["r_frame_rate"]) == (1080, 1920, "30/1"), stream
+          assert int(stream["nb_read_frames"]) == 1800, stream
+          assert abs(duration - 60.0) < 0.5, duration
+          print(f"PASS: Remotion production render verified: {duration:.2f}s, 1800 frames, 1080x1920 @ 30fps")
+          PY
+
       - name: Mix episode audio (optional config)
         working-directory: .
         env:
@@ -116,7 +164,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/audio/mix_audio.py --self-test
+          python3 scripts/audio/mix_audio.py --self-test --duration-seconds 60 --width 1080 --height 1920 --fps 30
           source_file="gpt-render-install/code/out/${VIDEO}_${{ inputs.light || 'lite' }}_${{ inputs.resolution == 'fullhd' && '1080x1920' || '540x960' }}.mp4"
           config_file="audio/episodes/${VIDEO}.json"
           if [[ -f "$config_file" ]]; then
