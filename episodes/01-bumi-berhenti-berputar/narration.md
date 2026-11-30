@@ -1,27 +1,32 @@
 # RIKYPEE WHAT IF? — Episode 01
 ## Jika Bumi Berhenti Berputar
 
-**Status:** Draft narasi — perlu final timing dan rekaman/TTS  
+**Status:** FINAL VOICEOVER RECEIVED & APPROVED  
 **Bahasa:** Indonesia  
-**Target durasi:** 60 detik  
-**Gaya:** penasaran, sinematik, jelas; urgensi meningkat tanpa berlebihan
+**File audio:** `RikypeeStudio_Puck_dokumenter_185100.mp3`  
+**Durasi aktual:** 50,952 detik  
+**Format sumber:** MP3, mono, 24 kHz, 128 kbps  
+**Timing master:** `voiceover-analysis.json`
 
-| Waktu | Narasi |
-|---|---|
-| 00–07 | Bagaimana jika Bumi tiba-tiba berhenti berputar... sekarang juga? |
-| 07–15 | Masalahnya, bukan hanya Bumi yang bergerak. Atmosfer, lautan, dan semua benda di permukaannya juga ikut bergerak. |
-| 15–24 | Jika rotasi berhenti mendadak, semuanya masih memiliki momentum. Akibatnya, udara dan air dapat terus bergerak dengan sangat dahsyat. |
-| 24–34 | Wilayah tertentu bisa menghadapi angin ekstrem dan gelombang laut yang menghancurkan. Dampaknya tidak akan sama di setiap tempat. |
-| 34–44 | Namun, gravitasi Bumi tidak tiba-tiba menghilang. Kita tetap ditarik menuju permukaan planet. |
-| 44–53 | Yang berubah adalah rotasinya—gerakan yang ikut membentuk pola siang dan malam serta dinamika atmosfer dan lautan. |
-| 53–60 | Untungnya, ini hanya eksperimen pikiran. Menurutmu, apa dampak yang paling mengerikan? |
+## Naskah acuan
+Naskah final yang disetujui tetap menjadi acuan editorial. Untuk penyelarasan kata-per-kata, gunakan rekaman final sebagai sumber utama; jangan mengubah teks hanya berdasarkan perkiraan jeda.
 
-## Catatan pembacaan
-- Beri jeda singkat setelah pertanyaan pembuka.
-- Tekankan kata “momentum”, “angin ekstrem”, dan “gravitasi”.
-- Jangan membaca terlalu cepat pada blok 07–15.
-- Sisakan ruang napas sebelum pertanyaan penutup.
-- Durasi akhir harus dikunci berdasarkan waveform/timing voiceover, bukan hanya estimasi jumlah kata.
+| Bagian | Rentang scene provisional |
+|---|---:|
+| 01 — Pertanyaan pembuka | 00:00.00–00:05.09 |
+| 02 — Atmosfer dan benda ikut bergerak | 00:05.09–00:13.62 |
+| 03 — Momentum | 00:13.62–00:22.24 |
+| 04 — Angin dan gelombang laut | 00:22.24–00:30.10 |
+| 05 — Gravitasi | 00:30.10–00:37.99 |
+| 06 — Rotasi dan dinamika planet | 00:37.99–00:45.85 |
+| 07 — Penutup dan pertanyaan | 00:45.85–00:50.952 |
+
+## Catatan pembacaan dan mixing
+- Rekaman ini adalah voiceover final; jangan regenerate atau time-stretch.
+- Voiceover menjadi timing master seluruh animasi.
+- BGM dan SFX ditambahkan sebagai layer terpisah.
+- Sisakan ruang napas sesuai jeda asli.
+- Batas scene di atas adalah hasil analisis jeda/silence dan masih perlu pemeriksaan frame-level pada tahap implementasi.
 
 ## Catatan akurasi
 Skenario berhenti mendadak adalah eksperimen pikiran ekstrem, bukan prediksi kejadian realistis. Kecepatan permukaan akibat rotasi berbeda menurut lintang; efek atmosfer dan laut juga bergantung pada mekanisme penghentian dan kondisi lokal. Narasi sengaja memakai “dapat” dan “wilayah tertentu” agar tidak menyamaratakan dampak.
