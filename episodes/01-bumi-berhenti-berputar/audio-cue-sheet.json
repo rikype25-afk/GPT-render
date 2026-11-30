@@ -1,0 +1,38 @@
+{
+  "episode_id": "RIKYPEE-WHATIF-001",
+  "status": "CUE_DRAFT_ASSETS_PENDING",
+  "sample_rate_hz": 48000,
+  "voiceover": {
+    "required": true,
+    "source": "uploaded_mp3_or_wav_or_provider_neutral_tts_export",
+    "file": null,
+    "notes": "Narration is the timing master. Re-time scene boundaries to the final voice track."
+  },
+  "background_music": {
+    "enabled": true,
+    "file": null,
+    "loop": true,
+    "volume": 0.18,
+    "ducking": true,
+    "fade_in_seconds": 1.5,
+    "fade_out_seconds": 2.5,
+    "direction": "subtle cinematic tension; restrained low-end; resolve to quiet wonder at the ending"
+  },
+  "sound_effects": [
+    {"cue":"01-planet-stop-impact","scene":1,"start_seconds":5.2,"file":null,"volume":0.35,"direction":"deep restrained cinematic impact; no explosive blast"},
+    {"cue":"02-atmosphere-wind","scene":2,"start_seconds":8.0,"file":null,"volume":0.22,"direction":"wide airy movement, controlled and non-fatiguing"},
+    {"cue":"03-inertia-debris","scene":3,"start_seconds":16.0,"file":null,"volume":0.28,"direction":"short wind sweep and light debris movement"},
+    {"cue":"04-ocean-surge","scene":4,"start_seconds":25.0,"file":null,"volume":0.32,"direction":"low ocean swell, not an exaggerated crash"},
+    {"cue":"05-gravity-reveal","scene":5,"start_seconds":35.0,"file":null,"volume":0.18,"direction":"subtle tonal transition; preserve narration clarity"},
+    {"cue":"06-orbit-transition","scene":6,"start_seconds":45.0,"file":null,"volume":0.18,"direction":"soft airy transition"},
+    {"cue":"07-ending-resolve","scene":7,"start_seconds":54.0,"file":null,"volume":0.16,"direction":"music resolves into quiet hopeful wonder"}
+  ],
+  "mix_policy": {
+    "voiceover_priority": "foreground",
+    "music_ducking_under_voice": true,
+    "prevent_clipping": true,
+    "final_codec": "AAC",
+    "final_sample_rate_hz": 48000
+  },
+  "implementation_note": "This cue sheet is editorial metadata, not the mixer's active episode config. Do not point the render workflow at it until real audio asset paths have been supplied and validated."
+}
