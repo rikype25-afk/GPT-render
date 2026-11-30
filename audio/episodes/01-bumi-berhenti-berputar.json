@@ -1,0 +1,26 @@
+{
+  "episode_id": "RIKYPEE-WHATIF-001",
+  "voiceover": {
+    "file": "audio/assets/voiceover/RIKYPEE-WHATIF-001.mp3",
+    "required": true,
+    "volume": 1
+  },
+  "background_music": {
+    "enabled": false,
+    "file": null,
+    "loop": true,
+    "volume": 0.18,
+    "ducking": true,
+    "fade_in_seconds": 1.5,
+    "fade_out_seconds": 2
+  },
+  "sound_effects": [],
+  "mix_policy": {
+    "voiceover_priority": "foreground",
+    "music_ducking_under_speech": true,
+    "prevent_clipping": true,
+    "final_codec": "AAC",
+    "final_sample_rate_hz": 48000
+  },
+  "status": "VOICEOVER_ASSET_READY_MUSIC_AND_SFX_PENDING"
+}
