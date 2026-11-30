@@ -1,0 +1,5 @@
+{
+  "voiceover": {"file":"audio/assets/voiceover/REPLACE_WITH_EPISODE.wav","required":true,"volume":1.0},
+  "background_music": {"enabled":true,"file":"audio/assets/music/REPLACE_WITH_MUSIC.mp3","loop":true,"volume":0.22,"ducking":true,"fade_in_seconds":1.0,"fade_out_seconds":2.0},
+  "sound_effects": []
+}
