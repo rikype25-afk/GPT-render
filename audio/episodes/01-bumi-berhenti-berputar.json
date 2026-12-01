@@ -22,14 +22,15 @@
       "start_seconds": 3.2,
       "file": "audio/assets/sfx/RIKYPEE-WHATIF-001/01-impact.mp3",
       "volume": 0.3,
-      "enabled": true,
+      "enabled": false,
       "source": {
         "provider": "Epidemic Sound",
         "catalog_id": "epidemic_sound:2f0a40ab-f23a-4927-a911-1d70459d52e7",
         "title": "Designed, Boom, Cinematic, Deep, Boom, Impact",
         "download_quality": "high",
         "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
-      }
+      },
+      "disabled_reason": "Not included in this render: current SFX licensing/availability has not been confirmed."
     },
     {
       "cue": "02-atmosphere-wind",
@@ -37,14 +38,15 @@
       "start_seconds": 7,
       "file": "audio/assets/sfx/RIKYPEE-WHATIF-001/02-wind.mp3",
       "volume": 0.2,
-      "enabled": true,
+      "enabled": false,
       "source": {
         "provider": "Epidemic Sound",
         "catalog_id": "epidemic_sound:93155709-52db-431b-b9a9-8d0841c13e45",
         "title": "Wind, Gust, Designed Wind Gust, Whoosh",
         "download_quality": "high",
         "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
-      }
+      },
+      "disabled_reason": "Not included in this render: current SFX licensing/availability has not been confirmed."
     },
     {
       "cue": "03-inertia-debris",
@@ -52,14 +54,15 @@
       "start_seconds": 15,
       "file": "audio/assets/sfx/RIKYPEE-WHATIF-001/03-inertia.mp3",
       "volume": 0.25,
-      "enabled": true,
+      "enabled": false,
       "source": {
         "provider": "Epidemic Sound",
         "catalog_id": "epidemic_sound:33ae4559-48cf-42f9-8f00-b516b107b675",
         "title": "Swooshes, Whoosh, Technical, Sharp, Fast, Impact",
         "download_quality": "high",
         "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
-      }
+      },
+      "disabled_reason": "Not included in this render: current SFX licensing/availability has not been confirmed."
     },
     {
       "cue": "04-ocean-surge",
@@ -67,14 +70,15 @@
       "start_seconds": 23.5,
       "file": "audio/assets/sfx/RIKYPEE-WHATIF-001/04-ocean.mp3",
       "volume": 0.28,
-      "enabled": true,
+      "enabled": false,
       "source": {
         "provider": "Epidemic Sound",
         "catalog_id": "epidemic_sound:f73af852-7494-4458-954a-9a8cd75ea65a",
         "title": "Swooshes, Whoosh, Water, Wave, Surge, Cinematic 03",
         "download_quality": "high",
         "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
-      }
+      },
+      "disabled_reason": "Not included in this render: current SFX licensing/availability has not been confirmed."
     },
     {
       "cue": "05-gravity-reveal",
@@ -82,14 +86,15 @@
       "start_seconds": 31,
       "file": "audio/assets/sfx/RIKYPEE-WHATIF-001/05-gravity.mp3",
       "volume": 0.16,
-      "enabled": true,
+      "enabled": false,
       "source": {
         "provider": "Epidemic Sound",
         "catalog_id": "epidemic_sound:9fb76bec-63ac-4ba1-9393-6ae9a2a3b459",
         "title": "Designed, Boom, Impact, Dark, Cinematic, Low Long Rumble 02",
         "download_quality": "high",
         "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
-      }
+      },
+      "disabled_reason": "Not included in this render: current SFX licensing/availability has not been confirmed."
     },
     {
       "cue": "06-orbit-transition",
@@ -97,14 +102,15 @@
       "start_seconds": 39,
       "file": "audio/assets/sfx/RIKYPEE-WHATIF-001/06-orbit.mp3",
       "volume": 0.16,
-      "enabled": true,
+      "enabled": false,
       "source": {
         "provider": "Epidemic Sound",
         "catalog_id": "epidemic_sound:df647a35-a9dc-4da5-baf0-e6cb4223dc89",
         "title": "Swooshes, Whoosh, Airy, Tonal, Bass",
         "download_quality": "high",
         "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
-      }
+      },
+      "disabled_reason": "Not included in this render: current SFX licensing/availability has not been confirmed."
     },
     {
       "cue": "07-ending-resolve",
@@ -112,14 +118,15 @@
       "start_seconds": 46,
       "file": "audio/assets/sfx/RIKYPEE-WHATIF-001/07-ending.mp3",
       "volume": 0.14,
-      "enabled": true,
+      "enabled": false,
       "source": {
         "provider": "Epidemic Sound",
         "catalog_id": "epidemic_sound:3c0d31ec-bb1d-4e49-9f8e-90ddba56b7fd",
         "title": "Designed, Misc, Ambient Hits, Sub, Light, Bright Shimmer Tail",
         "download_quality": "high",
         "transcoded_for_delivery": "MP3 mono 44.1 kHz 96 kbps"
-      }
+      },
+      "disabled_reason": "Not included in this render: current SFX licensing/availability has not been confirmed."
     }
   ],
   "mix_policy": {
@@ -127,14 +134,15 @@
     "music_ducking_under_speech": true,
     "prevent_clipping": true,
     "final_codec": "AAC",
-    "final_sample_rate_hz": 48000
+    "final_sample_rate_hz": 48000,
+    "optional_layers": "disabled"
   },
-  "status": "VOICEOVER_AND_AUTO_SFX_READY_BGM_OMITTED",
+  "status": "VOICEOVER_ONLY_BGM_SFX_DISABLED_PENDING_LICENSE_CONFIRMATION",
   "auto_sfx": {
-    "enabled": true,
-    "provider": "Epidemic Sound",
-    "selection": "cue-sheet-matched curated assets",
-    "status": "assets_added_to_repository",
-    "asset_count": 7
+    "enabled": false,
+    "provider": null,
+    "selection": null,
+    "status": "DISABLED_UNTIL_LICENSED_ASSETS_ARE_CONFIRMED",
+    "asset_count": 0
   }
 }

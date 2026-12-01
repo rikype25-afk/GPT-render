@@ -1,65 +1,24 @@
-name: Render Animated Short
+name: RIKYPEE WHAT IF — Episode 01 Render
 
 on:
   workflow_dispatch:
-    inputs:
-      video:
-        description: Story folder under code/src/videos
-        required: true
-        default: 01_example
-        type: string
-      light:
-        description: Lighting tier
-        required: true
-        default: lite
-        type: choice
-        options: [lite, full]
-      resolution:
-        description: Output resolution
-        required: true
-        default: preview
-        type: choice
-        options: [preview, fullhd]
-  push:
-    branches:
-      - install/animated-shorts-kit
 
 permissions:
   contents: read
 
+concurrency:
+  group: rikypee-whatif-001-render
+  cancel-in-progress: false
+
 jobs:
-  render:
+  render-episode-01:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     steps:
-      - name: Checkout repository
+      - name: Checkout approved branch
         uses: actions/checkout@v4
-
-      - name: Verify source bundle
-        shell: bash
-        run: |
-          if [[ ! -f GPT-render-install-bundle.zip ]]; then
-            echo "::error::Upload GPT-render-install-bundle.zip to the repository root on this branch first."
-            exit 1
-          fi
-
-      - name: Extract Animated Shorts Kit
-        run: unzip -q GPT-render-install-bundle.zip -d .
-
-      - name: Inspect audio pipeline compatibility
-        shell: bash
-        run: |
-          cd gpt-render-install/code
-          echo "=== PACKAGE CONFIG ==="
-          sed -n '1,220p' package.json
-          for file in src/Root.tsx src/engine/render/Video.tsx src/engine/tools/timeline.py src/engine/tools/align.py src/videos/_template/set.tsx src/videos/_template/timeline.ts CODE_README.md; do
-            if [[ -f "$file" ]]; then
-              echo "----- $file -----"
-              sed -n '1,280p' "$file"
-            fi
-          done
-          echo "=== AUDIO REFERENCES IN ENGINE ==="
-          grep -RniE 'AUDIO|<Audio|voice\.wav|bed|volume|audio|wav|mp3|ffmpeg' src --include='*.ts' --include='*.tsx' --include='*.py' | head -n 240 || true
+        with:
+          ref: install/animated-shorts-kit
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -73,157 +32,131 @@ jobs:
             libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 \
             libasound2t64 libpango-1.0-0 libcairo2 libatspi2.0-0
 
+      - name: Extract the original Animated Shorts Kit
+        run: |
+          test -f GPT-render-install-bundle.zip
+          unzip -q GPT-render-install-bundle.zip -d .
+
+      - name: Install the Episode 01 story layer
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="episodes/01-bumi-berhenti-berputar/animated-shorts-kit"
+          story_dir="gpt-render-install/code/src/videos/01_bumi_berhenti_berputar"
+          mkdir -p "$story_dir"
+          cp "$source_dir"/{timeline.ts,stage.ts,takes.ts,set.tsx,look.ts,solids.ts,tsconfig.json} "$story_dir/"
+          test -s "$story_dir/timeline.ts"
+          test -s "$story_dir/set.tsx"
+
       - name: Install Node dependencies
         working-directory: gpt-render-install/code
-        run: npm install --no-audit --no-fund
-
-      - name: Validate animation logic and framing
-        working-directory: gpt-render-install/code
-        env:
-          VIDEO: ${{ inputs.video || '01_example' }}
-        run: npx tsx --tsconfig "src/videos/${VIDEO}/tsconfig.json" src/engine/check/gates.ts
-
-      - name: Render MP4
-        working-directory: gpt-render-install/code
-        env:
-          VIDEO: ${{ inputs.video || '01_example' }}
-          REMOTION_LOOK: ${{ inputs.light || 'lite' }}
-          RESOLUTION: ${{ inputs.resolution || 'preview' }}
-        shell: bash
         run: |
-          set -euo pipefail
-          if [[ ! -d "src/videos/${VIDEO}" ]]; then
-            echo "::error::Story folder src/videos/${VIDEO} does not exist."
-            exit 1
-          fi
+          npm install --no-audit --no-fund
+          # R3F 8 is React 18 typed; use compatible types without changing the supplied kit source.
+          npm install --no-save --no-audit --no-fund @types/react@18.3.27 @types/react-dom@18.3.7
+
+      - name: Type-check and run Animated Shorts Kit hard gates
+        working-directory: gpt-render-install/code
+        env:
+          VIDEO: 01_bumi_berhenti_berputar
+        run: |
+          npx tsc --noEmit --project src/videos/${VIDEO}/tsconfig.json
+          npx tsx --tsconfig src/videos/${VIDEO}/tsconfig.json src/engine/check/gates.ts
+
+      - name: Verify audio mixer
+        run: python3 scripts/audio/mix_audio.py --self-test --duration-seconds 4 --width 180 --height 320 --fps 30
+
+      - name: Render preview first — 540x960 Lite
+        working-directory: gpt-render-install/code
+        env:
+          VIDEO: 01_bumi_berhenti_berputar
+          REMOTION_LOOK: lite
+        run: |
           mkdir -p out
-          if [[ "${RESOLUTION}" == "fullhd" ]]; then
-            composition="Video"
-            size="1080x1920"
-          else
-            composition="Preview"
-            size="540x960"
-          fi
-          output="out/${VIDEO}_${REMOTION_LOOK}_${size}.mp4"
-          npx remotion render src/index.ts "$composition" "$output" \
+          npx remotion render src/index.ts Preview out/RIKYPEE-WHATIF-001_PREVIEW_540x960_SILENT.mp4 \
             --codec=h264 --concurrency=2 --gl=swangle
-          echo "Rendered: $output"
 
-      - name: Render Episode 01 preview, validate, then Full HD and mix voiceover
-        working-directory: .
-        shell: bash
+      - name: Validate preview dimensions, frames and duration
+        working-directory: gpt-render-install/code
         run: |
-          set -euo pipefail
-          cd gpt-render-install/code
-          cp ../../episodes/01-bumi-berhenti-berputar/Episode01.tsx src/episode01.tsx
-          mkdir -p out
-          echo "=== Render Episode 01 preview (540x960) ==="
-          npx remotion render src/episode01.tsx Episode01 out/episode01_preview_540x960.mp4 \
-            --codec=h264 --concurrency=2 --gl=swangle --scale=0.5
-          cd ../..
           python3 - <<'PY'
           import json, subprocess
-          p="gpt-render-install/code/out/episode01_preview_540x960.mp4"
-          raw=subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","format=duration:stream=width,height,r_frame_rate,nb_read_frames","-of","json",p],text=True)
-          d=json.loads(raw); v=d["streams"][0]; dur=float(d["format"]["duration"])
-          assert (v["width"],v["height"],v["r_frame_rate"])==(540,960,"30/1"),v
-          assert int(v["nb_read_frames"])==1529,v
-          assert abs(dur-50.9667)<0.2,dur
-          print(f"PASS preview: {dur:.3f}s, 1529 frames, 540x960 @ 30fps")
+          p='out/RIKYPEE-WHATIF-001_PREVIEW_540x960_SILENT.mp4'
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_entries','format=duration:stream=codec_type,width,height,r_frame_rate,nb_read_frames','-of','json',p],text=True))
+          v=next(x for x in d['streams'] if x['codec_type']=='video')
+          duration=float(d['format']['duration'])
+          assert (v['width'],v['height'],v['r_frame_rate'])==(540,960,'30/1'),v
+          assert int(v['nb_read_frames'])==1529,v
+          assert abs(duration-(1529/30))<0.08,duration
+          print(f'PASS preview: {duration:.3f}s, 1529 frames, 540x960 @ 30fps')
           PY
-          echo "=== Mix preview with approved voiceover ==="
-          python3 scripts/audio/mix_audio.py --video gpt-render-install/code/out/episode01_preview_540x960.mp4 \
+
+      - name: Build preview contact sheet and motion report
+        working-directory: gpt-render-install/code
+        run: |
+          python3 -m pip install --break-system-packages --quiet numpy pillow
+          python3 src/engine/tools/sheet.py out/RIKYPEE-WHATIF-001_PREVIEW_540x960_SILENT.mp4 out/preview-review 2.5
+
+      - name: Mix preview with approved voiceover only
+        run: |
+          python3 scripts/audio/mix_audio.py \
+            --video gpt-render-install/code/out/RIKYPEE-WHATIF-001_PREVIEW_540x960_SILENT.mp4 \
             --config audio/episodes/01-bumi-berhenti-berputar.json \
-            --output gpt-render-install/code/out/episode01_preview_540x960_voice.mp4
-          echo "=== Render Episode 01 Full HD ==="
-          cd gpt-render-install/code
-          npx remotion render src/episode01.tsx Episode01 out/episode01_fullhd_1080x1920.mp4 \
+            --output gpt-render-install/code/out/RIKYPEE-WHATIF-001_PREVIEW_540x960_VOICEOVER.mp4
+
+      - name: Validate preview audio stream
+        working-directory: gpt-render-install/code
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          p='out/RIKYPEE-WHATIF-001_PREVIEW_540x960_VOICEOVER.mp4'
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_type,codec_name,sample_rate,width,height,r_frame_rate','-of','json',p],text=True))
+          a=next(x for x in d['streams'] if x['codec_type']=='audio')
+          v=next(x for x in d['streams'] if x['codec_type']=='video')
+          assert a['codec_name']=='aac' and a['sample_rate']=='48000',a
+          assert (v['width'],v['height'],v['r_frame_rate'])==(540,960,'30/1'),v
+          print('PASS preview voiceover: AAC 48 kHz; optional BGM/SFX disabled')
+          PY
+
+      - name: Render Full HD — 1080x1920 Full lighting
+        working-directory: gpt-render-install/code
+        env:
+          VIDEO: 01_bumi_berhenti_berputar
+          REMOTION_LOOK: full
+        run: |
+          npx remotion render src/index.ts Video out/RIKYPEE-WHATIF-001_FINAL_1080x1920_SILENT.mp4 \
             --codec=h264 --concurrency=2 --gl=swangle
-          cd ../..
-          echo "=== Mix Full HD with approved voiceover ==="
-          python3 scripts/audio/mix_audio.py --video gpt-render-install/code/out/episode01_fullhd_1080x1920.mp4 \
+
+      - name: Mix final Full HD with approved voiceover only
+        run: |
+          python3 scripts/audio/mix_audio.py \
+            --video gpt-render-install/code/out/RIKYPEE-WHATIF-001_FINAL_1080x1920_SILENT.mp4 \
             --config audio/episodes/01-bumi-berhenti-berputar.json \
             --output gpt-render-install/code/out/RIKYPEE-WHATIF-001_FINAL_1080x1920.mp4
+
+      - name: Validate final Full HD MP4
+        working-directory: gpt-render-install/code
+        run: |
           python3 - <<'PY'
           import json, subprocess
-          p="gpt-render-install/code/out/RIKYPEE-WHATIF-001_FINAL_1080x1920.mp4"
-          raw=subprocess.check_output(["ffprobe","-v","error","-count_frames","-show_entries","format=duration:stream=codec_type,codec_name,sample_rate,width,height,r_frame_rate,nb_read_frames","-of","json",p],text=True)
-          d=json.loads(raw); v=next(x for x in d["streams"] if x["codec_type"]=="video"); a=next(x for x in d["streams"] if x["codec_type"]=="audio"); dur=float(d["format"]["duration"])
-          assert (v["width"],v["height"],v["r_frame_rate"])==(1080,1920,"30/1"),v
-          assert int(v["nb_read_frames"])==1529,v
-          assert a["codec_name"]=="aac" and a["sample_rate"]=="48000",a
-          assert abs(dur-50.9667)<0.2,dur
-          print(f"PASS Full HD final: {dur:.3f}s, 1529 frames, 1080x1920 @ 30fps, AAC 48 kHz")
+          p='out/RIKYPEE-WHATIF-001_FINAL_1080x1920.mp4'
+          d=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_entries','format=duration:stream=codec_type,codec_name,sample_rate,width,height,r_frame_rate,nb_read_frames','-of','json',p],text=True))
+          v=next(x for x in d['streams'] if x['codec_type']=='video')
+          a=next(x for x in d['streams'] if x['codec_type']=='audio')
+          duration=float(d['format']['duration'])
+          assert (v['width'],v['height'],v['r_frame_rate'])==(1080,1920,'30/1'),v
+          assert int(v['nb_read_frames'])==1529,v
+          assert a['codec_name']=='aac' and a['sample_rate']=='48000',a
+          assert abs(duration-(1529/30))<0.08,duration
+          print(f'PASS final: {duration:.3f}s, 1529 frames, 1080x1920 @ 30fps, AAC 48 kHz')
           PY
 
-      - name: Render 60-second Full HD production validation
-        working-directory: gpt-render-install/code
-        shell: bash
-        run: |
-          set -euo pipefail
-          cat > src/production-test.tsx <<'EOF'
-          import React from 'react';
-          import {AbsoluteFill, Composition, registerRoot, useCurrentFrame, useVideoConfig} from 'remotion';
-
-          const ProductionTest: React.FC = () => {
-            const frame = useCurrentFrame();
-            const {fps} = useVideoConfig();
-            const seconds = Math.min(60, Math.floor(frame / fps));
-            const progress = Math.min(100, (frame / 1799) * 100);
-            return (
-              <AbsoluteFill style={{backgroundColor:'#07111f',color:'#f8fafc',fontFamily:'Arial, sans-serif',alignItems:'center',justifyContent:'center'}}>
-                <div style={{fontSize:42,fontWeight:700,letterSpacing:8,color:'#67e8f9'}}>RIKYPEE</div>
-                <div style={{fontSize:88,fontWeight:800,marginTop:28}}>PRODUCTION TEST</div>
-                <div style={{fontSize:180,fontWeight:800,marginTop:36}}>{String(seconds).padStart(2,'0')}s</div>
-                <div style={{fontSize:32,opacity:0.8,marginTop:8}}>60 seconds · 1080 × 1920 · 30 FPS</div>
-                <div style={{position:'absolute',bottom:180,width:760,height:14,backgroundColor:'#334155',borderRadius:20,overflow:'hidden'}}>
-                  <div style={{width:`${progress}%`,height:'100%',backgroundColor:'#22d3ee'}} />
-                </div>
-              </AbsoluteFill>
-            );
-          };
-
-          const Root: React.FC = () => (
-            <Composition id="ProductionTest" component={ProductionTest} durationInFrames={1800} fps={30} width={1080} height={1920} />
-          );
-
-          registerRoot(Root);
-          EOF
-          output="out/production_test_60s_1080x1920.mp4"
-          npx remotion render src/production-test.tsx ProductionTest "$output" --codec=h264 --concurrency=2 --gl=swangle
-          python3 - "$output" <<'PY'
-          import json, subprocess, sys
-          path = sys.argv[1]
-          raw = subprocess.check_output(["ffprobe","-v","error","-count_frames","-select_streams","v:0","-show_entries","format=duration:stream=width,height,r_frame_rate,nb_read_frames","-of","json",path], text=True)
-          data = json.loads(raw)
-          stream = data["streams"][0]
-          duration = float(data["format"]["duration"])
-          assert (stream["width"], stream["height"], stream["r_frame_rate"]) == (1080, 1920, "30/1"), stream
-          assert int(stream["nb_read_frames"]) == 1800, stream
-          assert abs(duration - 60.0) < 0.5, duration
-          print(f"PASS: Remotion production render verified: {duration:.2f}s, 1800 frames, 1080x1920 @ 30fps")
-          PY
-
-      - name: Mix episode audio (optional config)
-        working-directory: .
-        env:
-          VIDEO: ${{ inputs.video || '01_example' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 scripts/audio/mix_audio.py --self-test --duration-seconds 60 --width 1080 --height 1920 --fps 30
-          source_file="gpt-render-install/code/out/${VIDEO}_${{ inputs.light || 'lite' }}_${{ inputs.resolution == 'fullhd' && '1080x1920' || '540x960' }}.mp4"
-          config_file="audio/episodes/${VIDEO}.json"
-          if [[ -f "$config_file" ]]; then
-            python3 scripts/audio/mix_audio.py --video "$source_file" --config "$config_file" --output "gpt-render-install/code/out/${VIDEO}_final.mp4"
-          else
-            echo "No episode audio config at $config_file; retaining original silent/rendered MP4."
-          fi
-
-      - name: Upload MP4 artifact
+      - name: Upload preview, Full HD MP4 and QC reports
         uses: actions/upload-artifact@v4
         with:
-          name: animated-short-${{ inputs.video || '01_example' }}-${{ inputs.light || 'lite' }}-${{ inputs.resolution || 'preview' }}
-          path: gpt-render-install/code/out/*.mp4
+          name: RIKYPEE-WHATIF-001-Animated-Shorts-Kit-FullHD
+          path: |
+            gpt-render-install/code/out/*.mp4
+            gpt-render-install/code/out/preview-review/*
           if-no-files-found: error
           retention-days: 14

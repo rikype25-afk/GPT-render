@@ -1,7 +1,7 @@
 {
   "episode_id": "RIKYPEE-WHATIF-001",
-  "status": "VOICEOVER_CONFIRMED_TIMING_PRELIMINARY",
-  "source_file": "RikypeeStudio_Puck_dokumenter_185100.mp3",
+  "status": "VOICEOVER_CONFIRMED_WORD_TIMED",
+  "source_file": "audio/assets/voiceover/RIKYPEE-WHATIF-001.mp3",
   "media": {
     "codec": "mp3",
     "duration_seconds": 50.952,
@@ -10,87 +10,99 @@
     "bitrate_kbps": 128
   },
   "timing_method": {
-    "type": "silence_boundary_analysis",
-    "threshold_db": -35,
-    "minimum_silence_seconds": 0.18,
-    "note": "Scene boundaries below are provisional speech/pause-aligned estimates from the supplied voiceover. Final frame-level alignment should be checked against the waveform during render preparation; no transcript-level forced alignment has been performed."
+    "type": "word_timestamp_alignment",
+    "engine": "faster-whisper base, word_timestamps=true, Indonesian",
+    "transcript_policy": "Recognized words were corrected against the approved narration; token splits were merged while preserving measured start/end times.",
+    "scene_boundary_policy": "Each scene starts on the first measured word of its narration beat.",
+    "note": "Word times are acoustic estimates from the approved master. No voice time-stretch was applied."
   },
   "render_master": {
     "fps": 30,
     "duration_frames": 1529,
     "render_duration_seconds": 50.96666666666667,
     "audio_duration_seconds": 50.952,
-    "tail_handling": "Pad audio by approximately 0.015 seconds or trim the final video to the exact audio endpoint; do not time-stretch the narration."
+    "tail_handling": "Pad the final voiceover by approximately 0.015 seconds to match the 1,529-frame picture; do not time-stretch.",
+    "word_timings_file": "animated-shorts-kit/word-timings.json",
+    "timeline_file": "animated-shorts-kit/timeline.ts"
   },
   "scenes": [
     {
       "scene": 1,
-      "start_seconds": 0,
-      "end_seconds": 5.09,
+      "name": "hook",
+      "start_seconds": 0.0,
+      "end_seconds": 5.04,
       "spoken_region_estimate": [
-        0.338,
-        4.069
+        0.0,
+        3.96
       ]
     },
     {
       "scene": 2,
-      "start_seconds": 5.09,
-      "end_seconds": 13.616,
+      "name": "city",
+      "start_seconds": 5.04,
+      "end_seconds": 13.58,
       "spoken_region_estimate": [
-        5.091,
-        12.805
+        5.04,
+        12.8
       ]
     },
     {
       "scene": 3,
-      "start_seconds": 13.616,
-      "end_seconds": 22.243,
+      "name": "inertia",
+      "start_seconds": 13.58,
+      "end_seconds": 22.14,
       "spoken_region_estimate": [
-        13.616,
-        21.323
+        13.58,
+        21.26
       ]
     },
     {
       "scene": 4,
-      "start_seconds": 22.243,
-      "end_seconds": 30.102,
+      "name": "ocean",
+      "start_seconds": 22.14,
+      "end_seconds": 29.94,
       "spoken_region_estimate": [
-        22.243,
-        29.143
+        22.14,
+        28.98
       ]
     },
     {
       "scene": 5,
-      "start_seconds": 30.102,
-      "end_seconds": 37.993,
+      "name": "gravity",
+      "start_seconds": 29.94,
+      "end_seconds": 37.86,
       "spoken_region_estimate": [
-        30.102,
-        37.353
+        29.94,
+        37.2
       ]
     },
     {
       "scene": 6,
-      "start_seconds": 37.993,
-      "end_seconds": 45.853,
+      "name": "rotation",
+      "start_seconds": 37.86,
+      "end_seconds": 45.68,
       "spoken_region_estimate": [
-        37.993,
-        44.798
+        37.86,
+        44.62
       ]
     },
     {
       "scene": 7,
-      "start_seconds": 45.853,
+      "name": "outro",
+      "start_seconds": 45.68,
       "end_seconds": 50.952,
       "spoken_region_estimate": [
-        45.853,
-        50.952
+        45.68,
+        50.74
       ]
     }
   ],
   "production_notes": [
-    "Voiceover is approved as the final narration master.",
-    "Do not replace, regenerate, or time-stretch the voiceover.",
-    "BGM and SFX remain separate optional layers and must be mixed under the narration.",
-    "The MP3 binary itself is not yet stored in the GitHub repository; this file records its inspected metadata and provisional timing."
+    "Approved final voiceover remains unchanged and is the timing master.",
+    "Seven shot boundaries are aligned to the first measured word of each narration beat.",
+    "BGM and SFX are disabled because their commercial-use availability/licensing is not confirmed.",
+    "The render is 1,529 frames at 30 FPS; the audio master is 50.952 seconds.",
+    "Seven representative scene stills rendered at 540x960; all passed nonblank/contrast/diversity checks. Full-duration cloud preview was stopped at 14/1529 frames because software-render throughput was too slow for the 15-minute sandbox job limit. No preview MP4 or Full HD MP4 is claimed.",
+    "GitHub Actions render workflow is manual-only so a commit does not start a long software-render job automatically; use a GPU-capable runner or local workstation for the full motion render."
   ]
 }

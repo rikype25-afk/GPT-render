@@ -3,7 +3,7 @@
 
 **Status:** FINAL VOICEOVER RECEIVED & APPROVED  
 **Bahasa:** Indonesia  
-**File audio:** `RikypeeStudio_Puck_dokumenter_185100.mp3`  
+**File audio:** `audio/assets/voiceover/RIKYPEE-WHATIF-001.mp3`
 **Durasi aktual:** 50,952 detik  
 **Format sumber:** MP3, mono, 24 kHz, 128 kbps  
 **Timing master:** `voiceover-analysis.json`

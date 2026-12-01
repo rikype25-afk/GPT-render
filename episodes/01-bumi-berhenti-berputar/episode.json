@@ -2,7 +2,7 @@
   "episode_id": "RIKYPEE-WHATIF-001",
   "series": "RIKYPEE WHAT IF?",
   "title": "Jika Bumi Berhenti Berputar",
-  "status": "VOICEOVER_ASSET_READY_PREVIS_PENDING",
+  "status": "KIT_IMPLEMENTED_GATES_AND_STILL_QC_PASS_FULL_MOTION_RENDER_PENDING_GPU_RUN",
   "language": "id-ID",
   "format": {
     "aspect_ratio": "9:16",
@@ -11,7 +11,7 @@
     "fps": 30,
     "duration_seconds": 50.952,
     "duration_frames": 1529,
-    "render_duration_seconds": 50.966667,
+    "render_duration_seconds": 50.96666666666667,
     "duration_source": "approved_uploaded_voiceover"
   },
   "visual_direction": {
@@ -44,18 +44,16 @@
     "timing_analysis_file": "voiceover-analysis.json"
   },
   "audio": {
-    "composition": "full",
+    "composition": "voiceover_only_optional_layers_disabled",
     "tracks": [
-      "voiceover",
-      "background_music",
-      "sound_effects"
+      "voiceover"
     ],
     "voiceover_required_for_final": true,
     "background_music_optional": true,
     "sound_effects_optional": true,
-    "mix_target": "voice intelligible and foregrounded; BGM ducked under speech; controlled peaks; AAC 48 kHz",
+    "mix_target": "Voiceover foreground, AAC 48 kHz; optional BGM/SFX remain disabled until legal commercial-use assets are confirmed.",
     "config_template": "../../../audio/episodes/episode-template.json",
-    "status": "VOICEOVER_ASSET_VERIFIED_MUSIC_AND_SFX_PENDING",
+    "status": "VOICEOVER_ONLY_BGM_SFX_DISABLED_PENDING_LICENSE_CONFIRMATION",
     "mixer_config": "audio/episodes/01-bumi-berhenti-berputar.json"
   },
   "storyboard_file": "storyboard.md",

@@ -1,0 +1,7 @@
+[hook] Bagaimana jika Bumi tiba-tiba berhenti berputar sekarang juga?
+[city] Masalahnya, bukan hanya Bumi yang bergerak. Atmosfer, lautan, bahkan semua benda di permukaannya juga ikut bergerak.
+[inertia] Jika rotasi berhenti mendadak, semuanya masih memiliki momentum. Udara dan air bisa terus bergerak dengan kekuatan yang sangat dahsyat.
+[ocean] Wilayah tertentu bisa menghadapi angin ekstrem dan gelombang laut yang menghancurkan. Dampaknya tidak akan sama di setiap tempat.
+[gravity] Namun, ada satu hal penting. Gravitasi Bumi tidak tiba-tiba menghilang. Kita tetap ditarik menuju permukaan planet.
+[rotation] Yang berubah adalah rotasinya, gerakan yang ikut membentuk pola siang dan malam serta dinamika atmosfer dan lautan.
+[outro] Untungnya, ini hanya eksperimen pikiran. Menurutmu, apa dampak yang paling mengerikan?
