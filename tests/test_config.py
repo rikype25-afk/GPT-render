@@ -22,3 +22,13 @@ def test_rejects_invalid_fps():
 def test_rejects_invalid_resolution():
     with pytest.raises(ProjectConfigError):
         validate_project({**VALID, "resolution": "8k"})
+
+
+def test_blender_requires_scene_or_blend_file():
+    with pytest.raises(ProjectConfigError):
+        validate_project({**VALID, "engine": "blender"})
+
+
+def test_remotion_requires_project_directory():
+    with pytest.raises(ProjectConfigError):
+        validate_project({**VALID, "engine": "remotion"})
