@@ -1,6 +1,7 @@
 """Command-line interface."""
 import argparse
 import json
+import subprocess
 import sys
 from .config import ProjectConfigError, load_project
 from .engines.registry import build_registry
@@ -34,7 +35,7 @@ def main():
         registry[project["engine"]].render(project, output)
         print(f"Render complete: {output}")
         return 0
-    except (ProjectConfigError, RuntimeError, OSError, ValueError) as exc:
+    except (ProjectConfigError, RuntimeError, OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
