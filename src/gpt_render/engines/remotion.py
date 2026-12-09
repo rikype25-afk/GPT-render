@@ -1,4 +1,5 @@
 """Remotion adapter for deterministic React composition rendering."""
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -7,12 +8,11 @@ from .base import EngineAdapter
 
 class RemotionAdapter(EngineAdapter):
     name = "remotion"
-    executable_names = ("node", "npm")
+    executable_names = ("node",)
 
     def validate(self, project):
-        status = self.inspect()
-        if not status.available:
-            raise RuntimeError("Node.js and npm are required for Remotion rendering.")
+        if not shutil.which("node") or not shutil.which("npm"):
+            raise RuntimeError("Both Node.js and npm are required for Remotion rendering.")
         project_dir = Path(project["project_dir"])
         if not project_dir.is_dir():
             raise RuntimeError(f"Remotion project directory not found: {project_dir}")
@@ -20,7 +20,7 @@ class RemotionAdapter(EngineAdapter):
             raise RuntimeError(f"Remotion package.json not found in {project_dir}")
         if not (project_dir / "src" / "index.ts").is_file():
             raise RuntimeError(f"Remotion entrypoint src/index.ts not found in {project_dir}")
-    
+
     def estimate(self, project):
         result = super().estimate(project)
         result["pipeline"] = "Remotion React composition → MP4/H.264"
