@@ -81,8 +81,8 @@ jobs:
               data["fps"] = fps
               Path(destination).write_text(json.dumps(data, indent=2), encoding="utf-8")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"width={width}\\n")
-              out.write(f"height={height}\\n")
+              out.write(f"width={width}\n")
+              out.write(f"height={height}\n")
           print(f"Hybrid profile: {resolution} {width}x{height} @ {fps} fps")
           PY
 
@@ -108,13 +108,15 @@ jobs:
       - name: Assemble hybrid master with FFmpeg
         env:
           REQUESTED_FPS: ${{ inputs.output_fps }}
+          OUTPUT_WIDTH: ${{ steps.config.outputs.width }}
+          OUTPUT_HEIGHT: ${{ steps.config.outputs.height }}
         run: |
           ffmpeg -hide_banner -y \
             -i output/intermediate/01-blender.mp4 \
             -i output/intermediate/02-remotion.mp4 \
             -i output/intermediate/03-ffmpeg.mp4 \
             -filter_complex \
-            "[0:v]fps=${REQUESTED_FPS},scale=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:force_original_aspect_ratio=decrease,pad=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v0];[1:v]fps=${REQUESTED_FPS},scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v1];[2:v]fps=${REQUESTED_FPS},scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v2];[v0][v1][v2]concat=n=3:v=1:a=0[outv]" \
+            "[0:v]fps=${REQUESTED_FPS},scale=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:force_original_aspect_ratio=decrease,pad=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v0];[1:v]fps=${REQUESTED_FPS},scale=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:force_original_aspect_ratio=decrease,pad=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v1];[2:v]fps=${REQUESTED_FPS},scale=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:force_original_aspect_ratio=decrease,pad=${OUTPUT_WIDTH}:${OUTPUT_HEIGHT}:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v2];[v0][v1][v2]concat=n=3:v=1:a=0[outv]" \
             -map "[outv]" -an -c:v libx264 -preset veryfast -crf 19 \
             -pix_fmt yuv420p -movflags +faststart output/RIKYPEE-HYBRID-MASTER.mp4
 
