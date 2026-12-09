@@ -1,0 +1,43 @@
+"""Command-line interface."""
+import argparse
+import json
+import sys
+from .config import ProjectConfigError, load_project
+from .engines.registry import build_registry
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="gpt-render", description="RIKYPEE animation render orchestrator")
+    sub = parser.add_subparsers(dest="command", required=True)
+    validate_cmd = sub.add_parser("validate")
+    validate_cmd.add_argument("project")
+    render_cmd = sub.add_parser("render")
+    render_cmd.add_argument("project")
+    render_cmd.add_argument("--output")
+    sub.add_parser("engines")
+    args = parser.parse_args()
+    registry = build_registry()
+    try:
+        if args.command == "engines":
+            for name, adapter in registry.items():
+                status = adapter.inspect()
+                print(f"{name:14} {'AVAILABLE' if status.available else 'NOT DETECTED'}" +
+                      (f" — {status.executable}" if status.executable else ""))
+            return 0
+        project = load_project(args.project)
+        if args.command == "validate":
+            print(json.dumps({"valid": True, "project_name": project["project_name"],
+                              "engine": project["engine"],
+                              "estimate": registry[project["engine"]].estimate(project)}, indent=2))
+            return 0
+        output = args.output or project["output"]
+        registry[project["engine"]].render(project, output)
+        print(f"Render complete: {output}")
+        return 0
+    except (ProjectConfigError, RuntimeError, OSError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
