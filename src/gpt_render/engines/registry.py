@@ -1,18 +1,27 @@
-"""Registry for all seven supported engine families."""
+"""Registry for all supported engine adapters."""
 from .base import EngineAdapter
+from .blender import BlenderAdapter
 from .ffmpeg import FFmpegAdapter
+from .remotion import RemotionAdapter
 
 
 class RuntimeProbe(EngineAdapter):
+    """Honest placeholder for an engine whose production adapter is pending."""
     def __init__(self, name, executables):
         self.name = name
         self.executable_names = executables
 
+    def render(self, project, output):
+        raise RuntimeError(
+            f"The {self.name} runtime can be detected, but its production adapter "
+            "is not implemented in this release."
+        )
+
 
 def build_registry():
     return {
-        "blender": RuntimeProbe("blender", ("blender",)),
-        "remotion": RuntimeProbe("remotion", ("node", "npm")),
+        "blender": BlenderAdapter(),
+        "remotion": RemotionAdapter(),
         "ffmpeg": FFmpegAdapter(),
         "threejs": RuntimeProbe("threejs", ("node", "npm")),
         "manim": RuntimeProbe("manim", ("manim",)),
