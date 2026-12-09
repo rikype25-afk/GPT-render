@@ -36,14 +36,15 @@ python -m gpt_render render projects/remotion-demo.json
 
 The Blender demo creates a procedural 3D scene and renders PNG frames before FFmpeg encodes MP4. The Remotion demo renders a deterministic React title composition. Neither sample uses AI image/video generation.
 
-## GitHub Actions
+## GitHub Actions — Hybrid v0.3
 
-Open **Actions → GPT Render → Run workflow**. Choose a manifest and output resolution:
-- `projects/demo.json` — FFmpeg technical test.
-- `projects/blender-demo.json` — Blender procedural 3D test.
-- `projects/remotion-demo.json` — Remotion composition test.
+Open **Actions → RIKYPEE Hybrid Render → Run workflow**. Select output resolution (720p–4K) and frame rate (30/60 FPS). The v0.3 hybrid workflow always executes all three engines in sequence:
 
-The workflow installs FFmpeg and installs Blender or Node.js only when selected by the project. It uploads the resulting MP4 as an artifact. First test Blender and Remotion at 720p/1080p; 4K can be CPU- and time-intensive.
+1. Blender renders the procedural 3D segment.
+2. Remotion renders the React-based motion/title segment.
+3. FFmpeg renders a technical visual segment, then assembles all three clips into `RIKYPEE-HYBRID-MASTER.mp4`.
+
+The artifact includes the final MP4, intermediate engine clips, FFprobe metadata, a contact sheet and a QC JSON report. The current demo concatenates three separate sample segments; it does **not yet** share a character asset package or a shot-level timeline across engines. Visual quality still requires human review. Standard GitHub-hosted runners are CPU-first; begin at 720p/1080p, as 4K can be resource- and time-intensive.
 
 ## Project manifests
 
@@ -79,7 +80,8 @@ tests/
 
 1. **v0.1 Foundation:** schema, CLI, engine registry, FFmpeg smoke render.
 2. **v0.2 Engine Integration:** Blender and Remotion render adapters and GitHub Actions setup.
-3. **v0.3 Remaining engines:** Three.js, Manim, OpenCV and HTML/CSS/JavaScript adapters.
+3. **v0.3 Hybrid orchestration:** Blender + Remotion + FFmpeg run in one sequential pipeline with a single master MP4 and technical QC artifacts.
+4. **v0.4 Remaining engines:** Three.js, Manim, OpenCV and HTML/CSS/JavaScript adapters.
 4. Timeline and asset manager: shots, scenes, characters, reusable assets.
 5. Continuity and QC reports with evidence, contact sheets and bounded repair passes.
 6. Optional AI providers for image/video/voice generation. No paid provider or API key is assumed by default.
