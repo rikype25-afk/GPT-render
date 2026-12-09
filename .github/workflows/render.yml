@@ -3,11 +3,12 @@ name: GPT Render
 on:
   workflow_dispatch:
     inputs:
-      project_file:
-        description: "Project manifest path in this repository"
+      engine:
+        description: "Choose the rendering engine"
         required: true
-        default: "projects/demo.json"
-        type: string
+        default: "blender"
+        type: choice
+        options: ["blender", "remotion", "ffmpeg"]
       output_resolution:
         description: "Requested output resolution"
         required: true
@@ -39,29 +40,57 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Install project
         run: python -m pip install -e .
-      - name: Validate project manifest
-        run: gpt-render validate "${{ inputs.project_file }}"
-      - name: Read engine and apply render settings
+      - name: Select engine manifest and apply render settings
         id: project
         env:
-          PROJECT_FILE: ${{ inputs.project_file }}
+          SELECTED_ENGINE: ${{ inputs.engine }}
           REQUESTED_RESOLUTION: ${{ inputs.output_resolution }}
         run: |
           python - <<'PY'
           import json, os
           from pathlib import Path
-          p = Path(os.environ["PROJECT_FILE"])
-          data = json.loads(p.read_text(encoding="utf-8"))
+
+          manifests = {
+              "blender": "projects/blender-demo.json",
+              "remotion": "projects/remotion-demo.json",
+              "ffmpeg": "projects/demo.json",
+          }
+          engine = os.environ["SELECTED_ENGINE"]
+          if engine not in manifests:
+              raise SystemExit(f"Unsupported engine selection: {engine}")
+
+          manifest = Path(manifests[engine])
+          if not manifest.is_file():
+              raise SystemExit(f"Manifest not found: {manifest}")
+
+          data = json.loads(manifest.read_text(encoding="utf-8"))
+          if data.get("engine") != engine:
+              raise SystemExit(
+                  f"Manifest engine mismatch: selected {engine}, manifest has {data.get('engine')}"
+              )
+
           resolution = os.environ["REQUESTED_RESOLUTION"]
-          dimensions = {"720p": (1280, 720), "1080p": (1920, 1080),
-                        "1440p": (2560, 1440), "4k": (3840, 2160)}
+          dimensions = {
+              "720p": (1280, 720),
+              "1080p": (1920, 1080),
+              "1440p": (2560, 1440),
+              "4k": (3840, 2160),
+          }
           data["resolution"] = resolution
           data["width"], data["height"] = dimensions[resolution]
           Path("output").mkdir(exist_ok=True)
-          Path("output/runtime-project.json").write_text(json.dumps(data, indent=2))
+          Path("output/runtime-project.json").write_text(
+              json.dumps(data, indent=2), encoding="utf-8"
+          )
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"engine={data['engine']}\n")
+              out.write(f"engine={engine}\n")
+              out.write(f"manifest={manifest.as_posix()}\n")
+          print(f"Selected engine: {engine}")
+          print(f"Manifest: {manifest}")
+          print(f"Resolution: {resolution} ({data['width']}x{data['height']})")
           PY
+      - name: Validate project manifest
+        run: gpt-render validate output/runtime-project.json
       - name: Install Blender
         if: steps.project.outputs.engine == 'blender'
         run: sudo apt-get install -y blender
