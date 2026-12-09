@@ -38,7 +38,11 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
+    engine_ids = {item.identifier for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in engine_ids:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in engine_ids:
+        scene.render.engine = "BLENDER_EEVEE"
     scene.render.resolution_x, scene.render.resolution_y = args.width, args.height
     scene.render.resolution_percentage = 100
     scene.render.fps = args.fps
@@ -47,7 +51,6 @@ def main():
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.film_transparent = False
     scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "Medium High Contrast"
     scene.world.color = (0.025, 0.035, 0.07)
 
     hero_mat = material("RIKYPEE_Cobalt", (0.08, 0.32, 0.95), 0.35, 0.24)
@@ -68,12 +71,7 @@ def main():
     cube.rotation_euler = (0.18, 0.2, 0)
     cube.keyframe_insert(data_path="rotation_euler", frame=1)
     cube.rotation_euler.z = math.tau
-    cube.rotation_euler.x = 0.18
-    cube.rotation_euler.y = 0.2
     cube.keyframe_insert(data_path="rotation_euler", frame=scene.frame_end)
-    for fc in cube.animation_data.action.fcurves:
-        for key in fc.keyframe_points:
-            key.interpolation = "BEZIER"
 
     bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=0.38, location=(1.8, 0, 0.2))
     orb = bpy.context.object
@@ -114,7 +112,6 @@ def main():
     rim.data.size = 3
     point_at(rim, (0, 0, 0))
 
-    scene.render.image_settings.file_format = "PNG"
     frames = Path(args.frames_dir)
     frames.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(frames / "frame_")
