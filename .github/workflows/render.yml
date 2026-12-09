@@ -1,85 +1,171 @@
-name: GPT Render
+name: RIKYPEE Hybrid Render
 
 on:
   workflow_dispatch:
     inputs:
-      project_file:
-        description: "Project manifest path in this repository"
-        required: true
-        default: "projects/demo.json"
-        type: string
       output_resolution:
-        description: "Requested output resolution"
+        description: "Final output resolution"
         required: true
         default: "1080p"
         type: choice
         options: ["720p", "1080p", "1440p", "4k"]
+      output_fps:
+        description: "Final frame rate"
+        required: true
+        default: "30"
+        type: choice
+        options: ["30", "60"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: gpt-render-${{ github.ref }}
+  group: rikypee-hybrid-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  render:
+  hybrid-render:
+    name: Blender + Remotion + FFmpeg
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install FFmpeg
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: engines/remotion-template/package.json
+
+      - name: Install all three engine runtimes
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
-      - name: Install project
-        run: python -m pip install -e .
-      - name: Validate project manifest
-        run: gpt-render validate "${{ inputs.project_file }}"
-      - name: Read engine and apply render settings
-        id: project
+          sudo apt-get install -y ffmpeg blender
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Prepare hybrid manifests
+        id: config
         env:
-          PROJECT_FILE: ${{ inputs.project_file }}
           REQUESTED_RESOLUTION: ${{ inputs.output_resolution }}
+          REQUESTED_FPS: ${{ inputs.output_fps }}
         run: |
           python - <<'PY'
           import json, os
           from pathlib import Path
-          p = Path(os.environ["PROJECT_FILE"])
-          data = json.loads(p.read_text(encoding="utf-8"))
+
           resolution = os.environ["REQUESTED_RESOLUTION"]
-          dimensions = {"720p": (1280, 720), "1080p": (1920, 1080),
-                        "1440p": (2560, 1440), "4k": (3840, 2160)}
-          data["resolution"] = resolution
-          data["width"], data["height"] = dimensions[resolution]
-          Path("output").mkdir(exist_ok=True)
-          Path("output/runtime-project.json").write_text(json.dumps(data, indent=2))
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"engine={data['engine']}\n")
+          fps = int(os.environ["REQUESTED_FPS"])
+          dimensions = {
+              "720p": (1280, 720),
+              "1080p": (1920, 1080),
+              "1440p": (2560, 1440),
+              "4k": (3840, 2160),
+          }
+          width, height = dimensions[resolution]
+          Path("output/runtime").mkdir(parents=True, exist_ok=True)
+          configs = [
+              ("projects/blender-demo.json", "output/runtime/blender.json"),
+              ("projects/remotion-demo.json", "output/runtime/remotion.json"),
+              ("projects/demo.json", "output/runtime/ffmpeg.json"),
+          ]
+          for source, destination in configs:
+              data = json.loads(Path(source).read_text(encoding="utf-8"))
+              data["resolution"] = resolution
+              data["width"], data["height"] = width, height
+              data["fps"] = fps
+              Path(destination).write_text(json.dumps(data, indent=2), encoding="utf-8")
+          print(f"Hybrid profile: {resolution} {width}x{height} @ {fps} fps")
           PY
-      - name: Install Blender
-        if: steps.project.outputs.engine == 'blender'
-        run: sudo apt-get install -y blender
-      - name: Set up Node.js for Remotion
-        if: steps.project.outputs.engine == 'remotion'
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Render with selected engine
-        run: gpt-render render output/runtime-project.json --output output/render.mp4
-      - name: Verify MP4
+
+      - name: Validate all engine manifests
         run: |
-          test -s output/render.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json output/render.mp4
-      - name: Upload render artifact
+          gpt-render validate output/runtime/blender.json
+          gpt-render validate output/runtime/remotion.json
+          gpt-render validate output/runtime/ffmpeg.json
+
+      - name: Render stage 1 — Blender 3D
+        run: |
+          mkdir -p output/intermediate
+          gpt-render render output/runtime/blender.json --output output/intermediate/01-blender.mp4
+
+      - name: Render stage 2 — Remotion composition
+        run: |
+          gpt-render render output/runtime/remotion.json --output output/intermediate/02-remotion.mp4
+
+      - name: Render stage 3 — FFmpeg visual segment
+        run: |
+          gpt-render render output/runtime/ffmpeg.json --output output/intermediate/03-ffmpeg.mp4
+
+      - name: Assemble hybrid master with FFmpeg
+        env:
+          REQUESTED_FPS: ${{ inputs.output_fps }}
+        run: |
+          ffmpeg -hide_banner -y \
+            -i output/intermediate/01-blender.mp4 \
+            -i output/intermediate/02-remotion.mp4 \
+            -i output/intermediate/03-ffmpeg.mp4 \
+            -filter_complex \
+            "[0:v]fps=${REQUESTED_FPS},scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v0];[1:v]fps=${REQUESTED_FPS},scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v1];[2:v]fps=${REQUESTED_FPS},scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,setpts=PTS-STARTPTS[v2];[v0][v1][v2]concat=n=3:v=1:a=0[outv]" \
+            -map "[outv]" -an -c:v libx264 -preset veryfast -crf 19 \
+            -pix_fmt yuv420p -movflags +faststart output/RIKYPEE-HYBRID-MASTER.mp4
+
+      - name: Verify final video and create contact sheet
+        env:
+          REQUESTED_RESOLUTION: ${{ inputs.output_resolution }}
+          REQUESTED_FPS: ${{ inputs.output_fps }}
+        run: |
+          set -euo pipefail
+          test -s output/RIKYPEE-HYBRID-MASTER.mp4
+          case "$REQUESTED_RESOLUTION" in
+            720p) EXPECTED="1280x720" ;;
+            1080p) EXPECTED="1920x1080" ;;
+            1440p) EXPECTED="2560x1440" ;;
+            4k) EXPECTED="3840x2160" ;;
+          esac
+          ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 output/RIKYPEE-HYBRID-MASTER.mp4)
+          test "$ACTUAL" = "$EXPECTED"
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json output/RIKYPEE-HYBRID-MASTER.mp4 > output/ffprobe-report.json
+          ffmpeg -hide_banner -y -i output/RIKYPEE-HYBRID-MASTER.mp4 \
+            -vf "fps=1/2,scale=320:-1,tile=3x3" -frames:v 1 output/contact-sheet.jpg
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          probe = json.loads(Path("output/ffprobe-report.json").read_text())
+          report = {
+              "pipeline": "hybrid",
+              "policy": "all",
+              "engines_executed": ["blender", "remotion", "ffmpeg"],
+              "resolution": os.environ["REQUESTED_RESOLUTION"],
+              "fps_requested": int(os.environ["REQUESTED_FPS"]),
+              "ffprobe": probe,
+              "technical_status": "PASS",
+              "visual_review": "NOT_PERFORMED",
+              "notes": [
+                  "Three engine outputs were concatenated sequentially.",
+                  "This smoke pipeline does not yet share character assets or a common shot timeline across engines.",
+                  "Visual quality still requires human review of the contact sheet and full video."
+              ]
+          }
+          Path("output/qc-report.json").write_text(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload hybrid production artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: gpt-render-${{ steps.project.outputs.engine }}-${{ inputs.output_resolution }}
-          path: output/render.mp4
+          name: rikypee-hybrid-${{ inputs.output_resolution }}-${{ inputs.output_fps }}fps
+          path: |
+            output/RIKYPEE-HYBRID-MASTER.mp4
+            output/contact-sheet.jpg
+            output/ffprobe-report.json
+            output/qc-report.json
+            output/intermediate/*.mp4
           if-no-files-found: error
           retention-days: 14
