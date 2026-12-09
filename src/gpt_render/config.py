@@ -41,3 +41,7 @@ def validate_project(data):
     width, height = data.get("width", RESOLUTIONS[resolution][0]), data.get("height", RESOLUTIONS[resolution][1])
     if not isinstance(width, int) or not isinstance(height, int) or width < 16 or height < 16 or width % 2 or height % 2:
         raise ProjectConfigError("width and height must be even integers of at least 16")
+    if engine == "blender" and not data.get("scene_script") and not data.get("blend_file"):
+        raise ProjectConfigError("Blender projects require scene_script or blend_file")
+    if engine == "remotion" and not data.get("project_dir"):
+        raise ProjectConfigError("Remotion projects require project_dir")
