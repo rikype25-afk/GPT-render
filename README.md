@@ -2,6 +2,18 @@
 
 A GitHub Actions-based animation production pipeline for original anime, 2D/3D animation, motion graphics, explainers, and cinematic video. The GitHub repository is the source of truth; Actions provides a reproducible CPU-first render runner.
 
+## v0.4 direction — All production / Maximum Quality
+
+The studio supports all production families while routing each project only to the engines that contribute to it. "All" does not mean every engine runs in every render. The maximum-quality standard prioritizes story, shot continuity, intentional camera/motion, visual inspection, audio integrity and technical QC. A successful encode alone is not approval.
+
+See [v0.4 Maximum Quality Production Standard](docs/V0.4-MAXIMUM-QUALITY-SPEC.md) and the [v0.4 multi-shot project template](projects/v0.4-production-template.json).
+
+Validate a shared shot timeline:
+
+```bash
+python -m gpt_render timeline-validate projects/v0.4-production-template.json
+```
+
 ## Seven-engine architecture
 
 | Engine | Responsibility | Integration status |
@@ -11,10 +23,10 @@ A GitHub Actions-based animation production pipeline for original anime, 2D/3D a
 | FFmpeg | Encoding, compositing helpers, muxing and verification | **Working adapter** |
 | Three.js | Browser-based 3D | Planned |
 | Manim | Mathematical and educational animation | Planned |
-| Python + OpenCV | Frame processing and visual QC | Planned |
+| Python + OpenCV | Frame processing and visual QC | QC dependency optional; full adapter pending |
 | HTML + CSS + JavaScript | 2D motion graphics and browser animation | Planned |
 
-The registry exposes all seven engine families. The first three now have rendering/encoding paths; the remaining four are explicitly marked as pending rather than being presented as production-ready.
+The registry exposes all seven engine families. Only Blender, Remotion and FFmpeg currently have render paths. Runtime detection is not proof of a production adapter.
 
 ## Quick start
 
@@ -27,67 +39,26 @@ python -m gpt_render validate projects/blender-demo.json
 python -m gpt_render render projects/blender-demo.json
 ```
 
-To render the Remotion sample:
+## GitHub Actions — Hybrid v0.3 baseline
 
-```bash
-python -m gpt_render validate projects/remotion-demo.json
-python -m gpt_render render projects/remotion-demo.json
-```
+Open **Actions → RIKYPEE Hybrid Render → Run workflow**. Select output resolution and frame rate. The existing baseline runs Blender, Remotion and FFmpeg samples and publishes the final MP4 as a standalone asset in a GitHub Release. It still represents a technical smoke pipeline: its three sample segments are not yet a shared story or common shot timeline.
 
-The Blender demo creates a procedural 3D scene and renders PNG frames before FFmpeg encodes MP4. The Remotion demo renders a deterministic React title composition. Neither sample uses AI image/video generation.
+## v0.4 implementation status
 
-## GitHub Actions — Hybrid v0.3
+- [x] Define all-production / maximum-quality standard.
+- [x] Add shared frame-based shot timeline template.
+- [x] Add deterministic timeline validation and tests.
+- [ ] Render a coherent multi-shot production from shared continuity assets.
+- [ ] Route shots into a common master timeline instead of concatenating unrelated demos.
+- [ ] Add evidence-backed visual QC and human review record.
+- [ ] Prove each remaining engine with an actual runner render before marking it operational.
 
-Open **Actions → RIKYPEE Hybrid Render → Run workflow**. Select output resolution (720p–4K) and frame rate (30/60 FPS). The v0.3 hybrid workflow always executes all three engines in sequence:
+## Maximum-quality gates
 
-1. Blender renders the procedural 3D segment.
-2. Remotion renders the React-based motion/title segment.
-3. FFmpeg renders a technical visual segment, then assembles all three clips into `RIKYPEE-HYBRID-MASTER.mp4`.
-
-The artifact includes the final MP4, intermediate engine clips, FFprobe metadata, a contact sheet and a QC JSON report. The current demo concatenates three separate sample segments; it does **not yet** share a character asset package or a shot-level timeline across engines. Visual quality still requires human review. Standard GitHub-hosted runners are CPU-first; begin at 720p/1080p, as 4K can be resource- and time-intensive.
-
-## Project manifests
-
-Manifests live in `projects/`. They define engine, project-specific entrypoint, dimensions, frame rate, duration and output path. See the three demo manifests for examples.
-
-## Quality gates
-
-The pipeline is designed to enforce character/design continuity, valid frame count and dimensions, clean encoding, audio/video synchronization, readable typography, and visual inspection. Automated checks are diagnostic; they do not guarantee that every creative defect or AI artifact is eliminated.
-
-## Repository layout
-
-```text
-.github/workflows/render.yml
-docs/ARCHITECTURE.md
-engines/
-  blender/demo_scene.py
-  remotion-template/
-    package.json
-    src/
-projects/
-src/gpt_render/
-  cli.py
-  config.py
-  engines/
-    blender.py
-    remotion.py
-    ffmpeg.py
-scripts/blender_render.py
-tests/
-```
-
-## Roadmap
-
-1. **v0.1 Foundation:** schema, CLI, engine registry, FFmpeg smoke render.
-2. **v0.2 Engine Integration:** Blender and Remotion render adapters and GitHub Actions setup.
-3. **v0.3 Hybrid orchestration:** Blender + Remotion + FFmpeg run in one sequential pipeline with a single master MP4 and technical QC artifacts.
-4. **v0.4 Remaining engines:** Three.js, Manim, OpenCV and HTML/CSS/JavaScript adapters.
-4. Timeline and asset manager: shots, scenes, characters, reusable assets.
-5. Continuity and QC reports with evidence, contact sheets and bounded repair passes.
-6. Optional AI providers for image/video/voice generation. No paid provider or API key is assumed by default.
+Story/editorial, character and environment continuity, visual integrity, intentional motion, audio integrity, and technical validation are separate gates. Automated image metrics are diagnostics; visual review is required. Critical failures block approval.
 
 ## Important limitations
 
-GitHub Actions is an orchestrator and render runner, not a generative AI model. It can render procedural scenes and assets supplied to the repository. Text-to-image, text-to-video, character generation, voice generation, or automatic storyboarding require separately integrated model providers and may need credentials, credits, licensing review, and explicit approval. Standard hosted runners are not assumed to have a GPU.
+GitHub Actions is an orchestrator and render runner, not a generative AI model. It can render procedural scenes and assets supplied to the repository. Text-to-image, text-to-video, character generation, voice generation, or automatic storyboarding require separately integrated model providers and may need credentials, credits, licensing review and explicit approval. Standard hosted runners are CPU-first; 4K/60 FPS must be tested with a representative sample.
 
 Never commit API keys, access tokens, private source assets, or personal data.
