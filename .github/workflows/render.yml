@@ -28,6 +28,9 @@ jobs:
     name: Blender + Remotion + FFmpeg
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      EGL_PLATFORM: "surfaceless"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
