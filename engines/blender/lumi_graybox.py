@@ -149,7 +149,15 @@ camera.data.ortho_scale = 4.8
 bpy.context.scene.camera = camera
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+# Select an engine exposed by this Blender build.
+engine_ids = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+if "BLENDER_EEVEE_NEXT" in engine_ids:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+elif "BLENDER_EEVEE" in engine_ids:
+    scene.render.engine = "BLENDER_EEVEE"
+else:
+    # Workbench is a deterministic fallback for a geometry/proportion preview.
+    scene.render.engine = "BLENDER_WORKBENCH"
 if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
     scene.eevee.taa_render_samples = 32
 scene.render.resolution_x = 960
