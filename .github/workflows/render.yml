@@ -28,6 +28,9 @@ jobs:
     name: Blender + Remotion + FFmpeg
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      EGL_PLATFORM: "surfaceless"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,9 +48,22 @@ jobs:
       - name: Install all three engine runtimes
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg blender
+          # Blender's headless runtime still needs EGL/OpenGL shared libraries.
+          sudo apt-get install -y \
+            ffmpeg blender \
+            libegl1 libgl1 libglu1-mesa \
+            libxrender1 libxi6 libxkbcommon0 libsm6
           python -m pip install --upgrade pip
           python -m pip install -e .
+
+      - name: Verify Blender headless runtime
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          EGL_PLATFORM: "surfaceless"
+        run: |
+          set -euo pipefail
+          ldconfig -p | grep -F "libEGL.so.1"
+          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_HEADLESS_OK', bpy.app.version_string)"
 
       - name: Prepare hybrid manifests
         id: config
