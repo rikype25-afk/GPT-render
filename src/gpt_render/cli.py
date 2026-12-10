@@ -8,6 +8,7 @@ from pathlib import Path
 from .config import ProjectConfigError, load_project
 from .engines.registry import build_registry
 from .timeline import TimelineValidationError, validate_timeline
+from .timeline_render import render_timeline
 
 
 def main():
@@ -17,6 +18,9 @@ def main():
     validate_cmd.add_argument("project")
     timeline_cmd = sub.add_parser("timeline-validate", help="Validate a v0.4 shared shot timeline")
     timeline_cmd.add_argument("project")
+    timeline_render_cmd = sub.add_parser("timeline-render", help="Render a v0.4 multi-shot Blender timeline")
+    timeline_render_cmd.add_argument("project")
+    timeline_render_cmd.add_argument("--output")
     render_cmd = sub.add_parser("render")
     render_cmd.add_argument("project")
     render_cmd.add_argument("--output")
@@ -33,6 +37,13 @@ def main():
         if args.command == "timeline-validate":
             project = json.loads(Path(args.project).read_text(encoding="utf-8"))
             print(json.dumps(validate_timeline(project), indent=2))
+            return 0
+        if args.command == "timeline-render":
+            project = json.loads(Path(args.project).read_text(encoding="utf-8"))
+            report = validate_timeline(project)
+            output = args.output or project.get("output", "output/RIKYPEE-MASTER.mp4")
+            rendered = render_timeline(args.project, output)
+            print(json.dumps({**report, "rendered": str(rendered)}, indent=2))
             return 0
         project = load_project(args.project)
         if args.command == "validate":

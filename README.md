@@ -48,12 +48,12 @@ Open **Actions → RIKYPEE Hybrid Render → Run workflow**. Select output resol
 - [x] Define all-production / maximum-quality standard.
 - [x] Add shared frame-based shot timeline template.
 - [x] Add deterministic timeline validation and tests.
-- [ ] Render a coherent multi-shot production from shared continuity assets.
-- [ ] Route shots into a common master timeline instead of concatenating unrelated demos.
+- [x] Add a single-scene Blender timeline renderer with one persistent procedural hero/environment and per-shot camera cuts (proof implementation).
+- [x] Render the first Blender-only proof on a common frame timeline; cross-engine routing remains pending.
 - [ ] Add evidence-backed visual QC and human review record.
 - [ ] Prove each remaining engine with an actual runner render before marking it operational.
 
-## Maximum-quality gates
+Run the first v0.4 integration proof from **Actions → RIKYPEE v0.4 Timeline Proof → Run workflow**. It renders a 9-second, 720p, 30 FPS Blender scene with three camera shots over one persistent procedural hero and environment. The release contains a standalone MP4 and QC/contact-sheet evidence; visual approval is still required. This is a technical continuity proof, not a final character-quality benchmark.\n\n## Maximum-quality gates
 
 Story/editorial, character and environment continuity, visual integrity, intentional motion, audio integrity, and technical validation are separate gates. Automated image metrics are diagnostics; visual review is required. Critical failures block approval.
 
