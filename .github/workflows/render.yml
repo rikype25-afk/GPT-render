@@ -17,7 +17,7 @@ on:
         options: ["30", "60"]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: rikypee-hybrid-${{ github.ref }}
@@ -176,15 +176,28 @@ jobs:
           Path("output/qc-report.json").write_text(json.dumps(report, indent=2))
           PY
 
-      - name: Upload hybrid production artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: rikypee-hybrid-${{ inputs.output_resolution }}-${{ inputs.output_fps }}fps
-          path: |
-            output/RIKYPEE-HYBRID-MASTER.mp4
-            output/contact-sheet.jpg
-            output/ffprobe-report.json
-            output/qc-report.json
-            output/intermediate/*.mp4
-          if-no-files-found: error
-          retention-days: 14
+      - name: Publish MP4 and production files to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTPUT_RESOLUTION: ${{ inputs.output_resolution }}
+          OUTPUT_FPS: ${{ inputs.output_fps }}
+        run: |
+          set -euo pipefail
+          TAG="rikypee-render-${GITHUB_RUN_ID}"
+          TITLE="RIKYPEE Render — ${OUTPUT_RESOLUTION} / ${OUTPUT_FPS} FPS — Run #${GITHUB_RUN_NUMBER}"
+
+          gh release create "$TAG" \
+            output/RIKYPEE-HYBRID-MASTER.mp4 \
+            output/contact-sheet.jpg \
+            output/ffprobe-report.json \
+            output/qc-report.json \
+            output/intermediate/01-blender.mp4 \
+            output/intermediate/02-remotion.mp4 \
+            output/intermediate/03-ffmpeg.mp4 \
+            --target "$GITHUB_SHA" \
+            --title "$TITLE" \
+            --notes "Automated RIKYPEE Hybrid Render. Final master video is attached as a standalone MP4 asset. Profile: ${OUTPUT_RESOLUTION} at ${OUTPUT_FPS} FPS. Engines: Blender, Remotion, FFmpeg."
+
+          RELEASE_URL=$(gh release view "$TAG" --json url --jq .url)
+          echo "Published release: $RELEASE_URL"
+          echo "release_url=$RELEASE_URL" >> "$GITHUB_OUTPUT"
