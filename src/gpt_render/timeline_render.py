@@ -17,6 +17,12 @@ def render_timeline(project_path: str, output_path: str) -> Path:
         raise FileNotFoundError(f"Project manifest not found: {project_file}")
     project = json.loads(project_file.read_text(encoding="utf-8"))
     report = validate_timeline(project)
+    unsupported = sorted(set(report["engines_routed"]) - {"blender"})
+    if unsupported:
+        raise RuntimeError(
+            "timeline-render currently supports Blender shots only; "
+            f"unsupported engine(s): {\", \".join(unsupported)}"
+        )
     blender = shutil.which("blender")
     if not blender:
         raise RuntimeError("Blender is required for timeline-render and must be on PATH.")
