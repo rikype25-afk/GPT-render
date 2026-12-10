@@ -19,9 +19,10 @@ def render_timeline(project_path: str, output_path: str) -> Path:
     report = validate_timeline(project)
     unsupported = sorted(set(report["engines_routed"]) - {"blender"})
     if unsupported:
+        engines = ", ".join(unsupported)
         raise RuntimeError(
             "timeline-render currently supports Blender shots only; "
-            f"unsupported engine(s): {\", \".join(unsupported)}"
+            f"unsupported engine(s): {engines}"
         )
     blender = shutil.which("blender")
     if not blender:
