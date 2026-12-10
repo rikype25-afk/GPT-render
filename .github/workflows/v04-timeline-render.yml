@@ -13,7 +13,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 270
     env:
       LIBGL_ALWAYS_SOFTWARE: "1"
       EGL_PLATFORM: "surfaceless"
